@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Login - Bioteste Online Solus</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem", 
+                        "lg": "0.5rem", 
+                        "xl": "0.75rem", 
+                        "2xl": "1rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased">
+<div class="flex min-h-screen w-full flex-row overflow-hidden">
+    <div class="hidden lg:flex w-1/2 relative flex-col justify-between bg-primary overflow-hidden p-12">
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-primary/80 z-10 mix-blend-multiply"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-primary/90 to-transparent z-10"></div>
+            <img alt="Microscópio e equipamento de laboratório moderno e limpo" class="h-full w-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCsYy8AQb7e6oOKjUUEutUHYMrjedPz1HG2N_jl4a8_ihltduHvJihSAftJynZQOhp7601s7dpyuK-W_voJKi0qZiiZe5bFLOa0NLIQp7EDqrR0nIPIdkXXvFWnf3FQIR28m1-c_upbA-hx4WEbSufoVFAVXf23LhowBMFHLqZfAsTqVsWC634ex39GWzbR9vyTIx-E0pSqkkl6T158Kb9YrjDlSQAqBcrOc72dyT4uhyeyAoYEy0LAx6o6ZDmNDuXCDbJkqNnh9on"/>
+        </div>
+        <div class="relative z-20 flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-white/20 backdrop-blur-sm text-white">
+                <span class="material-symbols-outlined text-[24px]">science</span>
+            </div>
+            <span class="text-2xl font-bold tracking-tight text-white">Bioteste</span>
+        </div>
+        <div class="relative z-20 max-w-lg">
+            <h1 class="text-4xl font-extrabold leading-tight tracking-tight text-white mb-4">
+                Excelência em Análises Clínicas
+            </h1>
+            <p class="text-lg text-blue-50/90 font-medium leading-relaxed">
+                Acesse seus resultados com segurança e rapidez através do nosso portal dedicado Solus. Estamos comprometidos com a precisão e o cuidado em cada exame.
+            </p>
+        </div>
+        <div class="relative z-20 flex gap-6 text-sm text-blue-100/80">
+            <span>© 2024 Bioteste</span>
+            <a class="hover:text-white transition-colors" href="#">Política de Privacidade</a>
+            <a class="hover:text-white transition-colors" href="#">Termos de Uso</a>
+        </div>
+    </div>
+
+    <div class="flex w-full lg:w-1/2 flex-col items-center justify-center bg-white dark:bg-background-dark p-6 sm:p-12 relative">
+        <div class="absolute top-6 left-6 flex lg:hidden items-center gap-2 mb-8">
+            <div class="flex h-8 w-8 items-center justify-center rounded bg-primary/10 text-primary">
+                <span class="material-symbols-outlined text-[20px]">science</span>
+            </div>
+            <span class="text-xl font-bold tracking-tight text-[#0d141b] dark:text-white">Bioteste</span>
+        </div>
+        
+        <div class="w-full max-w-[440px] flex flex-col gap-8">
+            <div class="flex flex-col gap-2">
+                <h2 class="text-[#0d141b] dark:text-white text-[32px] font-bold leading-tight tracking-tight">Bem-vindo de volta</h2>
+                <p class="text-[#4c739a] dark:text-gray-400 text-base font-normal">
+                    Por favor, insira suas credenciais para acessar o portal Solus.
+                </p>
+            </div>
+
+            <form id="loginForm" class="flex flex-col gap-5">
+                
+                <label class="flex flex-col w-full gap-2">
+                    <span class="text-[#0d141b] dark:text-gray-200 text-sm font-bold leading-normal">Usuário ou E-mail</span>
+                    <div class="relative">
+                        <input id="usuario" class="form-input flex w-full min-w-0 resize-none overflow-hidden rounded-lg text-[#0d141b] dark:text-white dark:bg-slate-800 placeholder:text-[#4c739a] border border-[#cfdbe7] dark:border-slate-700 bg-slate-50 focus:bg-white focus:outline-0 focus:ring-2 focus:ring-primary/20 focus:border-primary h-12 px-4 text-base font-normal transition-all" placeholder="Digite seu usuário ou e-mail" type="text" />
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 text-[#4c739a] pointer-events-none flex">
+                            <span class="material-symbols-outlined text-[20px]">person</span>
+                        </div>
+                    </div>
+                </label>
+
+                <label class="flex flex-col w-full gap-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[#0d141b] dark:text-gray-200 text-sm font-bold leading-normal">Senha</span>
+                    </div>
+                    <div class="relative flex w-full items-stretch rounded-lg">
+                        <input id="senha" class="form-input flex w-full min-w-0 resize-none overflow-hidden rounded-lg text-[#0d141b] dark:text-white dark:bg-slate-800 placeholder:text-[#4c739a] border border-[#cfdbe7] dark:border-slate-700 bg-slate-50 focus:bg-white focus:outline-0 focus:ring-2 focus:ring-primary/20 focus:border-primary h-12 pl-4 pr-12 text-base font-normal transition-all" placeholder="Digite sua senha" type="password" />
+                        <button class="absolute right-0 top-0 bottom-0 px-4 text-[#4c739a] hover:text-primary transition-colors flex items-center justify-center" type="button" onclick="togglePassword()">
+                            <span class="material-symbols-outlined text-[20px]" id="eyeIcon">visibility</span>
+                        </button>
+                    </div>
+                    <div class="flex justify-end pt-1">
+                        <a class="text-primary hover:text-primary-dark text-sm font-semibold transition-colors" href="#">Esqueceu a senha?</a>
+                    </div>
+                </label>
+
+                <button type="submit" class="flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-4 bg-primary hover:bg-primary-dark active:bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] transition-all shadow-md hover:shadow-lg mt-2">
+                    <span class="truncate">Entrar com Segurança</span>
+                    <span class="material-symbols-outlined ml-2 text-[20px]">login</span>
+                </button>
+
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+                    <span class="flex-shrink-0 mx-4 text-slate-400 text-xs uppercase tracking-wider font-semibold">Ou</span>
+                    <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-[#4c739a] dark:text-gray-400 text-sm">
+                        Não tem uma conta? 
+                        <a class="text-primary hover:text-primary-dark font-bold ml-1 transition-colors" href="#">Contatar Suporte</a>
+                    </p>
+                </div>
+            </form>
+
+            <div class="flex items-center justify-center gap-6 mt-4 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-[#4c739a] dark:text-gray-500">
+                    <span class="material-symbols-outlined text-[18px]">lock</span>
+                    <span>Segurança SSL</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-[#4c739a] dark:text-gray-500">
+                    <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                    <span>Conformidade LGPD</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-12 lg:hidden text-center text-xs text-slate-400">
+            © 2024 Bioteste. Todos os direitos reservados.
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const senhaInput = document.getElementById('senha');
+        const eyeIcon = document.getElementById('eyeIcon');
+        if (senhaInput.type === 'password') {
+            senhaInput.type = 'text';
+            eyeIcon.textContent = 'visibility_off';
+        } else {
+            senhaInput.type = 'password';
+            eyeIcon.textContent = 'visibility';
+        }
+    }
+</script>
+
+<script type="module">
+    // Certifique-se de que o arquivo api.js existe e exporta API_URL
+    // Se não tiver, troque a linha abaixo por: const API_URL = "http://localhost:3000";
+    import { API_URL } from './api.js';
+
+    const form = document.getElementById('loginForm');
+    const usuarioInput = document.getElementById('usuario');
+    const senhaInput = document.getElementById('senha');
+    const btnSubmit = form.querySelector('button[type="submit"]');
+    const btnText = btnSubmit.querySelector('span.truncate');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const usuario = usuarioInput.value;
+        const senha = senhaInput.value;
+
+        if (!usuario || !senha) {
+            alert('Por favor, preencha usuário e senha.');
+            return;
+        }
+
+        // Feedback visual
+        const textoOriginal = btnText.innerText;
+        btnText.innerText = "Autenticando...";
+        btnSubmit.disabled = true;
+        btnSubmit.classList.add('opacity-75', 'cursor-not-allowed');
+
+        try {
+            console.log(`Tentando conectar em: ${API_URL}/auth/login`);
+            
+            const response = await fetch(`${API_URL}/auth/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ usuario, senha })
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                // --- SUCESSO ---
+                console.log("Login realizado com sucesso:", result.data);
+                
+                // 1. SALVAR DADOS DO USUÁRIO NO LOCALSTORAGE
+                // Salva o objeto completo que veio do backend
+                localStorage.setItem('bioteste_user', JSON.stringify(result.data));
+                
+                // Opcional: Se precisar do token separado
+                if(result.data.token) {
+                    localStorage.setItem('auth_token', result.data.token);
+                }
+                
+                // 2. REDIRECIONAR PARA TERMOS.HTML
+                // Pequeno delay apenas para o usuário ver que deu certo (opcional)
+                alert(`Bem-vindo, ${result.data.nome}! Redirecionando...`);
+                window.location.href = 'termos.html'; 
+
+            } else {
+                // --- ERRO DO SERVIDOR (400, 429, 500) ---
+                console.warn("Falha no login:", result);
+                // Exibe a mensagem exata que veio da API (ex: "Muitas tentativas", "Senha curta")
+                alert(result.message || 'Usuário ou senha inválidos.');
+            }
+
+        } catch (error) {
+            console.error("Erro técnico:", error);
+            alert('Erro ao conectar com o servidor. Verifique se a API está rodando na porta correta.');
+        } finally {
+            // Restaura o botão
+            btnText.innerText = textoOriginal;
+            btnSubmit.disabled = false;
+            btnSubmit.classList.remove('opacity-75', 'cursor-not-allowed');
+        }
+    });
+</script>
+</body>
+</html>

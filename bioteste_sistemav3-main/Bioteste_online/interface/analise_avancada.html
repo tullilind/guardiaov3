@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Análise Avançada - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1600px] mx-auto">
+            
+            <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <a href="dashboard.html" class="text-sm text-slate-500 hover:text-primary mb-2 flex items-center gap-1 font-bold w-fit transition-colors">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span> Voltar ao Dashboard
+                    </a>
+                    <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-3xl text-primary">analytics</span>
+                        Visão Executiva 360º
+                    </h1>
+                    <p class="text-slate-500 mt-1">Consolidação de dados financeiros, operacionais e de produção.</p>
+                </div>
+                
+                <form id="filterForm" class="flex gap-2 items-center bg-white dark:bg-surface-dark p-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                    <div class="px-2">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Período de Análise</label>
+                        <div class="flex items-center gap-2">
+                            <input type="date" id="dataInicio" class="bg-transparent border-none p-0 text-sm font-bold text-slate-700 dark:text-white focus:ring-0">
+                            <span class="text-slate-400">-</span>
+                            <input type="date" id="dataFim" class="bg-transparent border-none p-0 text-sm font-bold text-slate-700 dark:text-white focus:ring-0">
+                        </div>
+                    </div>
+                    <button type="submit" class="bg-primary hover:bg-primary-dark text-white p-2 rounded-lg transition-colors shadow-sm">
+                        <span class="material-symbols-outlined text-sm">refresh</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                
+                <div class="bg-gradient-to-br from-indigo-600 to-blue-600 rounded-2xl p-6 text-white shadow-lg shadow-indigo-500/20">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-indigo-100 text-xs font-bold uppercase tracking-wider">Faturamento Total</p>
+                            <h3 id="kpiFaturamento" class="text-3xl font-extrabold mt-1">R$ 0,00</h3>
+                        </div>
+                        <span class="material-symbols-outlined text-3xl opacity-50">payments</span>
+                    </div>
+                    <div class="text-indigo-100 text-xs flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">trending_up</span> Receita Bruta Estimada
+                    </div>
+                </div>
+
+                <div class="bg-surface dark:bg-surface-dark rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Volume de Exames</p>
+                            <h3 id="kpiVolume" class="text-3xl font-extrabold text-[#0d141b] dark:text-white mt-1">0</h3>
+                        </div>
+                        <div class="bg-blue-50 text-blue-600 p-2 rounded-lg">
+                            <span class="material-symbols-outlined">bar_chart</span>
+                        </div>
+                    </div>
+                    <div class="text-slate-400 text-xs">Total de procedimentos</div>
+                </div>
+
+                <div class="bg-surface dark:bg-surface-dark rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Ticket Médio</p>
+                            <h3 id="kpiTicket" class="text-3xl font-extrabold text-[#0d141b] dark:text-white mt-1">R$ 0,00</h3>
+                        </div>
+                        <div class="bg-emerald-50 text-emerald-600 p-2 rounded-lg">
+                            <span class="material-symbols-outlined">attach_money</span>
+                        </div>
+                    </div>
+                    <div class="text-slate-400 text-xs">Por Exame Realizado</div>
+                </div>
+
+                <div class="bg-surface dark:bg-surface-dark rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Terceirização</p>
+                            <h3 id="kpiApoioPerc" class="text-3xl font-extrabold text-rose-600 mt-1">0%</h3>
+                        </div>
+                        <div class="bg-rose-50 text-rose-600 p-2 rounded-lg">
+                            <span class="material-symbols-outlined">call_split</span>
+                        </div>
+                    </div>
+                    <div class="text-slate-400 text-xs" id="kpiApoioAbs">0 exames enviados</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                
+                <div class="lg:col-span-2 bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-1">Tendência de Atendimentos</h3>
+                    <p class="text-xs text-slate-500 mb-4">Evolução diária do volume de exames.</p>
+                    <div class="relative h-72 w-full flex-grow">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-1">Matriz de Produção</h3>
+                    <p class="text-xs text-slate-500 mb-4">Interno (Bancada) vs Apoio (Terceirizado).</p>
+                    <div class="relative h-56 w-full flex items-center justify-center">
+                        <canvas id="productionChart"></canvas>
+                    </div>
+                    <div class="mt-4 flex justify-center gap-6">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-teal-500"></span>
+                            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Interno</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Apoio</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="text-xl font-bold text-[#0d141b] dark:text-white mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-slate-400">apps</span> Acesso Rápido aos Detalhes
+            </h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                
+                <a href="relatorio_exames.html" class="bg-surface dark:bg-surface-dark p-4 rounded-xl border border-slate-100 dark:border-slate-700 hover:shadow-md hover:-translate-y-1 transition-all text-center group">
+                    <div class="w-10 h-10 mx-auto bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mb-2 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                        <span class="material-symbols-outlined">receipt_long</span>
+                    </div>
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Financeiro</span>
+                </a>
+
+                <a href="relatorio_apoio.html" class="bg-surface dark:bg-surface-dark p-4 rounded-xl border border-slate-100 dark:border-slate-700 hover:shadow-md hover:-translate-y-1 transition-all text-center group">
+                    <div class="w-10 h-10 mx-auto bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mb-2 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                        <span class="material-symbols-outlined">science</span>
+                    </div>
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Apoio</span>
+                </a>
+
+                <a href="relatorio_interno.html" class="bg-surface dark:bg-surface-dark p-4 rounded-xl border border-slate-100 dark:border-slate-700 hover:shadow-md hover:-translate-y-1 transition-all text-center group">
+                    <div class="w-10 h-10 mx-auto bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-2 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                        <span class="material-symbols-outlined">biotech</span>
+                    </div>
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Interno</span>
+                </a>
+
+                <a href="unidadeest.html" class="bg-surface dark:bg-surface-dark p-4 rounded-xl border border-slate-100 dark:border-slate-700 hover:shadow-md hover:-translate-y-1 transition-all text-center group">
+                    <div class="w-10 h-10 mx-auto bg-purple-50 text-purple-600 rounded-full flex items-center justify-center mb-2 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                        <span class="material-symbols-outlined">location_city</span>
+                    </div>
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Unidades</span>
+                </a>
+
+                <a href="conveniosest.html" class="bg-surface dark:bg-surface-dark p-4 rounded-xl border border-slate-100 dark:border-slate-700 hover:shadow-md hover:-translate-y-1 transition-all text-center group">
+                    <div class="w-10 h-10 mx-auto bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mb-2 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                        <span class="material-symbols-outlined">card_membership</span>
+                    </div>
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Convênios</span>
+                </a>
+
+                <a href="medicosest.html" class="bg-surface dark:bg-surface-dark p-4 rounded-xl border border-slate-100 dark:border-slate-700 hover:shadow-md hover:-translate-y-1 transition-all text-center group">
+                    <div class="w-10 h-10 mx-auto bg-violet-50 text-violet-600 rounded-full flex items-center justify-center mb-2 group-hover:bg-violet-600 group-hover:text-white transition-colors">
+                        <span class="material-symbols-outlined">medical_services</span>
+                    </div>
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300">CRM Médico</span>
+                </a>
+
+            </div>
+
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <script src="layout.js"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        let dadosBrutos = []; 
+        let trendChart = null;
+        let productionChart = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hoje = new Date();
+            const passado = new Date();
+            passado.setDate(hoje.getDate() - 30); // Padrão 30 dias
+
+            document.getElementById('dataFim').value = hoje.toISOString().split('T')[0];
+            document.getElementById('dataInicio').value = passado.toISOString().split('T')[0];
+
+            carregarDadosAPI();
+        });
+
+        document.getElementById('filterForm').addEventListener('submit', (e) => { e.preventDefault(); processarDados(); });
+
+        async function carregarDadosAPI() {
+            // Busca dados gerais (Máximo histórico possível para análise)
+            const url = `${API_URL}/teste2?limit=50000`; 
+            try {
+                const res = await fetch(url);
+                const json = await res.json();
+                if(json.success) {
+                    dadosBrutos = json.data;
+                    processarDados();
+                } else {
+                    alert('Erro na API: ' + json.message);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Falha na conexão.');
+            }
+        }
+
+        function normalizarData(dado) {
+            if (!dado) return null;
+            if (!isNaN(dado) && Number(dado) > 10000) {
+                const serial = Number(dado);
+                const dataJS = new Date((serial - 25569) * 86400 * 1000);
+                const userOffset = dataJS.getTimezoneOffset() * 60 * 1000;
+                return new Date(dataJS.getTime() + userOffset); 
+            }
+            if (typeof dado === 'string') {
+                let data = new Date(dado);
+                if (isNaN(data.getTime())) {
+                    const partes = dado.split(/[\/\-]/); 
+                    if (partes.length === 3) {
+                        if (parseInt(partes[0]) > 1000) data = new Date(partes[0], partes[1]-1, partes[2]);
+                        else data = new Date(partes[2], partes[1]-1, partes[0]);
+                    }
+                }
+                return isNaN(data.getTime()) ? null : data;
+            }
+            return null;
+        }
+
+        function processarDados() {
+            const dtIniStr = document.getElementById('dataInicio').value;
+            const dtFimStr = document.getElementById('dataFim').value;
+            const dtIni = new Date(dtIniStr); dtIni.setHours(0,0,0,0);
+            const dtFim = new Date(dtFimStr); dtFim.setHours(23,59,59,999);
+
+            let totalFaturamento = 0;
+            let totalExames = 0;
+            let qtdApoio = 0;
+            let qtdInterno = 0;
+            const timeline = {};
+
+            dadosBrutos.forEach(item => {
+                const dataRaw = item.OH_DataEntr || item.data_cadastro;
+                const d = normalizarData(dataRaw);
+                
+                // Filtro Data
+                if (!d || d < dtIni || d > dtFim) return;
+
+                // Métricas Gerais
+                const valor = parseFloat(item.OA_PrezTota || 0);
+                totalFaturamento += valor;
+                totalExames++;
+
+                // Produção (Apoio vs Interno)
+                const desc = (item.TA_Desc || "").trim();
+                if (desc.startsWith("**")) {
+                    qtdApoio++;
+                } else {
+                    qtdInterno++;
+                }
+
+                // Timeline (Dia a Dia)
+                const diaKey = d.toLocaleDateString('pt-BR'); // "DD/MM/AAAA"
+                timeline[diaKey] = (timeline[diaKey] || 0) + 1; // Contando Volume
+            });
+
+            // Atualizar KPIs
+            document.getElementById('kpiFaturamento').innerText = totalFaturamento.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+            document.getElementById('kpiVolume').innerText = totalExames.toLocaleString('pt-BR');
+            
+            const ticket = totalExames > 0 ? (totalFaturamento / totalExames) : 0;
+            document.getElementById('kpiTicket').innerText = ticket.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+
+            const percApoio = totalExames > 0 ? ((qtdApoio / totalExames) * 100).toFixed(1) : 0;
+            document.getElementById('kpiApoioPerc').innerText = `${percApoio}%`;
+            document.getElementById('kpiApoioAbs').innerText = `${qtdApoio} enviados / ${qtdInterno} internos`;
+
+            // Atualizar Gráficos
+            atualizarGraficos(timeline, qtdInterno, qtdApoio);
+        }
+
+        function atualizarGraficos(timelineData, interno, apoio) {
+            // CHART 1: LINHA DO TEMPO
+            // Ordenar datas corretamente
+            const datasOrdenadas = Object.keys(timelineData).sort((a,b) => {
+                const [da, ma, ya] = a.split('/');
+                const [db, mb, yb] = b.split('/');
+                return new Date(ya, ma-1, da) - new Date(yb, mb-1, db);
+            });
+            const volumes = datasOrdenadas.map(d => timelineData[d]);
+
+            const ctx1 = document.getElementById('trendChart').getContext('2d');
+            if(trendChart) trendChart.destroy();
+
+            // Gradiente para linha
+            const gradient = ctx1.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(19, 127, 236, 0.5)');
+            gradient.addColorStop(1, 'rgba(19, 127, 236, 0.0)');
+
+            trendChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: datasOrdenadas.map(d => d.substring(0,5)), // Mostra só DD/MM
+                    datasets: [{
+                        label: 'Exames',
+                        data: volumes,
+                        borderColor: '#137fec',
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, grid: { color: '#e2e8f0', borderDash: [5,5] } }
+                    }
+                }
+            });
+
+            // CHART 2: PIZZA (PRODUÇÃO)
+            const ctx2 = document.getElementById('productionChart').getContext('2d');
+            if(productionChart) productionChart.destroy();
+
+            productionChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Interno', 'Apoio'],
+                    datasets: [{
+                        data: [interno, apoio],
+                        backgroundColor: ['#14b8a6', '#f43f5e'], // Teal, Rose
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

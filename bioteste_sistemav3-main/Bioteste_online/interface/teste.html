@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Teste API - Listar Amostras</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 18px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+    label { display: grid; gap: 6px; font-size: 14px; }
+    input, select, button { padding: 10px; font-size: 14px; }
+    button { cursor: pointer; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 12px; margin-top: 14px; }
+    .muted { color: #666; }
+    .ok { color: #0a7a2f; font-weight: bold; }
+    .bad { color: #b00020; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #fafafa; position: sticky; top: 0; }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #f2f2f2; font-size: 12px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px; overflow: auto; max-height: 320px; }
+    .right { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap: wrap; }
+    .tiny { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h2>Teste: GET /amostras</h2>
+  <div class="muted">Base URL: <span class="pill" id="baseUrlPill"></span></div>
+
+  <div class="card">
+    <div class="row">
+      <label style="min-width:260px;">
+        Base URL
+        <input id="baseUrl" value="http://localhost:40002" />
+      </label>
+
+      <label style="min-width:240px;">
+        Busca (nome/cpf/req/pcoleta/departamento)
+        <input id="busca" placeholder="Ex: silva, 12345678900, REQ-001..." />
+      </label>
+
+      <label style="min-width:120px;">
+        Limit
+        <input id="limit" type="number" min="1" max="1000" value="100" />
+      </label>
+
+      <label style="min-width:120px;">
+        Offset
+        <input id="offset" type="number" min="0" value="0" />
+      </label>
+
+      <div class="right">
+        <button id="btnBuscar">Buscar</button>
+        <button id="btnLimpar">Limpar</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+      <div class="right">
+        <button id="btnPrev">⬅ Anterior</button>
+        <button id="btnNext">Próxima ➡</button>
+        <span class="tiny muted">Dica: Próxima incrementa o offset pelo limit.</span>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;" class="tiny muted">
+      Endpoint gerado: <span class="pill" id="endpointPill">/amostras</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="statusLine" class="muted">Pronto.</div>
+    <div id="metaLine" class="tiny muted" style="margin-top:6px;"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px 0;">Resultados</h3>
+    <div id="emptyHint" class="muted">Nenhuma busca feita ainda.</div>
+    <div style="overflow:auto; max-height: 420px;">
+      <table id="tbl" style="display:none;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Requerimento</th>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>Depto</th>
+            <th>Posto Coleta</th>
+            <th>Data Cadastro</th>
+            <th>Contato</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px 0;">Raw JSON</h3>
+    <pre id="raw">{}</pre>
+  </div>
+
+<script>
+(() => {
+  const el = (id) => document.getElementById(id);
+
+  const state = {
+    lastCount: 0
+  };
+
+  function setBasePill() {
+    el('baseUrlPill').textContent = el('baseUrl').value.trim();
+  }
+
+  function buildUrl() {
+    const base = el('baseUrl').value.trim().replace(/\/+$/, '');
+    const busca = el('busca').value.trim();
+    const limit = Number(el('limit').value || 100);
+    const offset = Number(el('offset').value || 0);
+
+    const u = new URL(base + '/amostras');
+    if (busca) u.searchParams.set('busca', busca);
+    if (!Number.isNaN(limit)) u.searchParams.set('limit', String(limit));
+    if (!Number.isNaN(offset)) u.searchParams.set('offset', String(offset));
+
+    el('endpointPill').textContent = u.pathname + u.search;
+    return u.toString();
+  }
+
+  function setStatus(ok, msg) {
+    el('statusLine').innerHTML = ok
+      ? `<span class="ok">OK</span> — ${msg}`
+      : `<span class="bad">ERRO</span> — ${msg}`;
+  }
+
+  function setMeta(text) {
+    el('metaLine').textContent = text || '';
+  }
+
+  function showRaw(obj) {
+    el('raw').textContent = JSON.stringify(obj, null, 2);
+  }
+
+  function clearTable() {
+    el('tbody').innerHTML = '';
+    el('tbl').style.display = 'none';
+  }
+
+  function renderTable(rows) {
+    clearTable();
+    if (!Array.isArray(rows) || rows.length === 0) {
+      el('emptyHint').textContent = 'Sem resultados (data: []).';
+      el('emptyHint').style.display = 'block';
+      return;
+    }
+
+    el('emptyHint').style.display = 'none';
+    el('tbl').style.display = 'table';
+
+    const frag = document.createDocumentFragment();
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+
+      const contato = [
+        r.celular ? `📱 ${r.celular}` : null,
+        r.telefone ? `☎ ${r.telefone}` : null,
+        r.email ? `✉ ${r.email}` : null
+      ].filter(Boolean).join('<br>') || '—';
+
+      tr.innerHTML = `
+        <td>${safe(r.id)}</td>
+        <td>${safe(r.requerimento || '—')}</td>
+        <td>${safe(r.nome || '—')}</td>
+        <td>${safe(r.cpf || '—')}</td>
+        <td>${safe(r.departamento || '—')}</td>
+        <td>${safe(r.pcoleta || '—')}</td>
+        <td>${safe(r.data_cadastro || '—')}</td>
+        <td>${contato}</td>
+      `;
+      frag.appendChild(tr);
+    }
+    el('tbody').appendChild(frag);
+  }
+
+  function safe(v) {
+    if (v === null || v === undefined) return '—';
+    return String(v)
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;')
+      .replaceAll('"','&quot;')
+      .replaceAll("'","&#039;");
+  }
+
+  async function fetchJson(url) {
+    const started = performance.now();
+    const res = await fetch(url, { method: 'GET' });
+
+    let bodyText = '';
+    let data = null;
+
+    try {
+      bodyText = await res.text();
+      data = bodyText ? JSON.parse(bodyText) : {};
+    } catch (e) {
+      data = { success: false, message: 'Resposta não-JSON', raw: bodyText };
+    }
+
+    const ms = Math.round(performance.now() - started);
+    return { res, data, ms };
+  }
+
+  async function buscar() {
+    setBasePill();
+    const url = buildUrl();
+
+    setStatus(true, 'Carregando...');
+    setMeta('');
+    el('emptyHint').textContent = 'Carregando...';
+    el('emptyHint').style.display = 'block';
+    clearTable();
+
+    try {
+      const { res, data, ms } = await fetchJson(url);
+      showRaw(data);
+
+      const okHttp = res.ok;
+      const okApi = data && data.success === true;
+
+      // Melhor mensagem possível
+      const httpInfo = `HTTP ${res.status} ${res.statusText} — ${ms}ms`;
+
+      if (!okHttp || !okApi) {
+        const msg = (data && (data.message || data.error)) ? (data.message || data.error) : 'Falha desconhecida';
+        setStatus(false, `${msg}`);
+        setMeta(httpInfo);
+
+        // Caso clássico do SQLite travado
+        if (String(msg).includes('SQLITE_BUSY')) {
+          el('emptyHint').textContent = 'Banco travado (SQLITE_BUSY). Fecha processos/evita concorrência, ou configura busy_timeout no SQLite.';
+        } else {
+          el('emptyHint').textContent = 'Erro ao buscar. Veja o Raw JSON abaixo.';
+        }
+        el('emptyHint').style.display = 'block';
+        return;
+      }
+
+      const rows = Array.isArray(data.data) ? data.data : [];
+      state.lastCount = rows.length;
+
+      setStatus(true, data.message || 'Registros recuperados');
+      setMeta(`${httpInfo} — retornou ${rows.length} registro(s).`);
+      renderTable(rows);
+
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      setStatus(false, msg);
+      setMeta('Falha no fetch (CORS? API desligada? URL errada?)');
+      showRaw({ success: false, message: 'Falha no fetch', error: msg });
+      el('emptyHint').textContent = 'Falha no fetch. Se a API estiver em outro host/porta, verifique CORS no backend.';
+      el('emptyHint').style.display = 'block';
+    }
+  }
+
+  function limpar() {
+    el('busca').value = '';
+    el('limit').value = 100;
+    el('offset').value = 0;
+    el('endpointPill').textContent = '/amostras';
+    setStatus(true, 'Pronto.');
+    setMeta('');
+    showRaw({});
+    clearTable();
+    el('emptyHint').textContent = 'Nenhuma busca feita ainda.';
+    el('emptyHint').style.display = 'block';
+  }
+
+  function prevPage() {
+    const limit = Number(el('limit').value || 100);
+    const offset = Number(el('offset').value || 0);
+    const nextOffset = Math.max(0, offset - limit);
+    el('offset').value = nextOffset;
+    buscar();
+  }
+
+  function nextPage() {
+    const limit = Number(el('limit').value || 100);
+    const offset = Number(el('offset').value || 0);
+    el('offset').value = offset + limit;
+    buscar();
+  }
+
+  // Eventos
+  el('btnBuscar').addEventListener('click', buscar);
+  el('btnLimpar').addEventListener('click', limpar);
+  el('btnPrev').addEventListener('click', prevPage);
+  el('btnNext').addEventListener('click', nextPage);
+
+  // Enter para buscar
+  ['busca','limit','offset','baseUrl'].forEach(id => {
+    el(id).addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') buscar();
+    });
+  });
+
+  // Init
+  setBasePill();
+  el('endpointPill').textContent = '/amostras';
+})();
+</script>
+</body>
+</html>

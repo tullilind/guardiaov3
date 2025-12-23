@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Analytics por Unidade - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto">
+            
+            <div class="mb-8">
+                <a href="relatorios.html" class="text-sm text-slate-500 hover:text-primary mb-2 flex items-center gap-1 font-bold w-fit transition-colors">
+                    <span class="material-symbols-outlined text-sm">arrow_back</span> Voltar para Relatórios
+                </a>
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white">Performance das Unidades</h1>
+                        <p class="text-slate-500 mt-1">Análise estratégica de volume, tendências e distribuição.</p>
+                    </div>
+                    
+                    <form id="filterForm" class="flex flex-wrap gap-2 items-center bg-white dark:bg-surface-dark p-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <div class="px-3 border-r border-slate-200 dark:border-slate-700">
+                            <span class="text-[10px] text-slate-400 font-bold block">FILTRO DE GRÁFICOS</span>
+                            <select id="filtroUnidade" class="bg-transparent text-sm font-bold text-slate-700 dark:text-white border-none focus:ring-0 cursor-pointer min-w-[150px] p-0">
+                                <option value="todas">Todas as Unidades</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2 px-2">
+                            <input type="date" id="dataInicio" class="rounded border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-xs py-1.5 font-medium">
+                            <span class="text-slate-400">-</span>
+                            <input type="date" id="dataFim" class="rounded border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-xs py-1.5 font-medium">
+                        </div>
+                        <button type="submit" class="bg-primary hover:bg-primary-dark text-white p-1.5 rounded-lg transition-colors shadow-sm">
+                            <span class="material-symbols-outlined text-sm">filter_alt</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+                
+                <div class="lg:col-span-1 bg-slate-900 text-white rounded-2xl p-6 shadow-xl relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/20 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                    <div>
+                        <h3 class="font-bold text-lg flex items-center gap-2 mb-4">
+                            <span class="material-symbols-outlined text-blue-400">event_available</span>
+                            Verificador Diário
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 uppercase">Selecione o Dia</label>
+                                <input type="date" id="spotDate" class="w-full bg-slate-800 border-slate-700 text-white rounded-lg text-sm focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 uppercase">Selecione a Unidade</label>
+                                <select id="spotUnit" class="w-full bg-slate-800 border-slate-700 text-white rounded-lg text-sm focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="todas">Todas as Unidades</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-slate-700">
+                        <p class="text-xs text-slate-400 uppercase font-bold mb-1">Total Encontrado</p>
+                        <div class="flex items-baseline gap-2">
+                            <span id="spotResult" class="text-4xl font-extrabold text-blue-400">0</span>
+                            <span class="text-sm text-slate-400">atendimentos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-surface dark:bg-surface-dark p-5 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                        <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-full text-blue-600">
+                            <span class="material-symbols-outlined text-2xl">bar_chart</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Volume do Período</p>
+                            <h3 id="kpiTotal" class="text-2xl font-extrabold text-[#0d141b] dark:text-white mt-1">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface dark:bg-surface-dark p-5 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                        <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-full text-purple-600">
+                            <span class="material-symbols-outlined text-2xl">emoji_events</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase">Unidade Destaque</p>
+                            <h3 id="topUnidadeName" class="text-lg font-extrabold text-[#0d141b] dark:text-white leading-tight truncate max-w-[150px]">...</h3>
+                            <p id="topUnidadeValue" class="text-xs text-purple-600 font-bold">0 exames</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface dark:bg-surface-dark p-5 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                        <div class="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-full text-amber-600">
+                            <span class="material-symbols-outlined text-2xl">avg_pace</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase">Média Diária</p>
+                            <h3 id="kpiMedia" class="text-2xl font-extrabold text-[#0d141b] dark:text-white">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="lg:col-span-2 bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-[#0d141b] dark:text-white">Curva de Evolução</h3>
+                            <p class="text-xs text-slate-500">Tendência de atendimentos no período selecionado.</p>
+                        </div>
+                        <span id="chartLabel" class="text-[10px] font-bold bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-500 uppercase">Visão Geral</span>
+                    </div>
+                    <div class="relative h-80 w-full flex-grow">
+                        <canvas id="evolutionChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-1">Market Share</h3>
+                    <p class="text-xs text-slate-500 mb-6">Distribuição percentual por unidade.</p>
+                    <div class="relative h-56 w-full flex items-center justify-center">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                    <div class="mt-6 flex-grow overflow-y-auto pr-1 custom-scrollbar max-h-40">
+                        <div id="legendContainer" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white">Relatório Analítico</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                            <tr>
+                                <th class="p-4 pl-6">Unidade / Setor</th>
+                                <th class="p-4 text-right">Volume</th>
+                                <th class="p-4 w-1/3">Representatividade</th>
+                                <th class="p-4 text-right pr-6">% Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rankingBody" class="divide-y divide-slate-100 dark:divide-slate-700 text-slate-600 dark:text-slate-300 font-medium"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <script src="layout.js"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        // Variáveis Globais
+        let evolutionChart = null;
+        let distributionChart = null;
+        let todosDadosCache = []; 
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hoje = new Date();
+            const passado = new Date();
+            passado.setDate(hoje.getDate() - 30);
+
+            // Filtros Gerais
+            document.getElementById('dataFim').value = hoje.toISOString().split('T')[0];
+            document.getElementById('dataInicio').value = passado.toISOString().split('T')[0];
+            
+            // Filtro Verificador Diário
+            document.getElementById('spotDate').value = hoje.toISOString().split('T')[0];
+
+            buscarDadosAPI();
+        });
+
+        // Eventos
+        document.getElementById('filterForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            buscarDadosAPI(); // Busca dados frescos
+        });
+
+        document.getElementById('filtroUnidade').addEventListener('change', () => {
+            aplicarFiltrosLocais();
+        });
+
+        document.getElementById('spotDate').addEventListener('change', calcularConsultaPontual);
+        document.getElementById('spotUnit').addEventListener('change', calcularConsultaPontual);
+
+        // 1. CARREGAR DADOS
+        async function buscarDadosAPI() {
+            const dtIni = document.getElementById('dataInicio').value;
+            const dtFim = document.getElementById('dataFim').value;
+            const url = `${API_URL}/amostras?limit=10000&data_inicio=${dtIni}&data_fim=${dtFim}`;
+
+            try {
+                const res = await fetch(url);
+                const json = await res.json();
+
+                if(json.success) {
+                    todosDadosCache = json.data;
+                    popularSelectUnidades(); 
+                    aplicarFiltrosLocais(); 
+                    calcularConsultaPontual(); 
+                } else {
+                    alert('Erro na API: ' + json.message);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Falha na conexão com o servidor.');
+            }
+        }
+
+        // 2. FUNÇÕES AUXILIARES
+        function normalizarData(dado) {
+            if (!dado) return null;
+            if (!isNaN(dado) && Number(dado) > 10000) {
+                const serial = Number(dado);
+                const dataJS = new Date((serial - 25569) * 86400 * 1000);
+                const userOffset = dataJS.getTimezoneOffset() * 60 * 1000;
+                return new Date(dataJS.getTime() + userOffset); 
+            }
+            if (typeof dado === 'string') {
+                let data = new Date(dado);
+                if (isNaN(data.getTime())) {
+                    const partes = dado.split(/[\/\-]/); 
+                    if (partes.length === 3) {
+                        if (parseInt(partes[0]) > 1000) data = new Date(partes[0], partes[1]-1, partes[2]);
+                        else data = new Date(partes[2], partes[1]-1, partes[0]);
+                    }
+                }
+                return isNaN(data.getTime()) ? null : data;
+            }
+            return null;
+        }
+
+        function resolverNomeUnidade(item) {
+            let u = item.pcoleta || item.posto_coleta || item.Unidade || item.unidade;
+            return (!u || u.trim() === "") ? "Não Informado" : u;
+        }
+
+        function popularSelectUnidades() {
+            const select = document.getElementById('filtroUnidade');
+            const selectSpot = document.getElementById('spotUnit');
+            const valorAtual = select.value;
+            
+            const unidades = new Set(todosDadosCache.map(d => resolverNomeUnidade(d)));
+            
+            select.innerHTML = '<option value="todas">Todas as Unidades</option>';
+            selectSpot.innerHTML = '<option value="todas">Todas as Unidades</option>';
+
+            Array.from(unidades).sort().forEach(u => {
+                const opt1 = document.createElement('option');
+                opt1.value = u; opt1.innerText = u;
+                select.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = u; opt2.innerText = u;
+                selectSpot.appendChild(opt2);
+            });
+
+            if ([...unidades].includes(valorAtual)) select.value = valorAtual;
+        }
+
+        // 3. CONSULTA PONTUAL
+        function calcularConsultaPontual() {
+            const dataAlvoStr = document.getElementById('spotDate').value;
+            const unidadeAlvo = document.getElementById('spotUnit').value;
+            const resultadoEl = document.getElementById('spotResult');
+
+            if (!dataAlvoStr) {
+                resultadoEl.innerText = "-";
+                return;
+            }
+
+            const total = todosDadosCache.filter(item => {
+                const dataItem = normalizarData(item.data_cadastro);
+                if (!dataItem) return false;
+                
+                const diaItem = dataItem.toISOString().split('T')[0];
+                const mesmoDia = diaItem === dataAlvoStr;
+
+                let mesmaUnidade = true;
+                if (unidadeAlvo !== 'todas') {
+                    mesmaUnidade = resolverNomeUnidade(item) === unidadeAlvo;
+                }
+
+                return mesmoDia && mesmaUnidade;
+            }).length;
+
+            resultadoEl.style.opacity = '0.5';
+            setTimeout(() => {
+                resultadoEl.innerText = total;
+                resultadoEl.style.opacity = '1';
+            }, 150);
+        }
+
+        // 4. FILTROS E PROCESSAMENTO
+        function aplicarFiltrosLocais() {
+            const dtIniInput = document.getElementById('dataInicio').value;
+            const dtFimInput = document.getElementById('dataFim').value;
+            const unidadeSel = document.getElementById('filtroUnidade').value;
+
+            const dtIni = new Date(dtIniInput);
+            const dtFim = new Date(dtFimInput);
+            dtFim.setHours(23, 59, 59, 999);
+            dtIni.setHours(0, 0, 0, 0);
+
+            const dadosFiltrados = todosDadosCache.filter(item => {
+                const dataItem = normalizarData(item.data_cadastro);
+                if (!dataItem) return false;
+
+                const dataValida = dataItem >= dtIni && dataItem <= dtFim;
+                let unidadeValida = true;
+                if (unidadeSel !== 'todas') {
+                    unidadeValida = resolverNomeUnidade(item) === unidadeSel;
+                }
+
+                return dataValida && unidadeValida;
+            });
+
+            document.getElementById('chartLabel').innerText = unidadeSel === 'todas' ? "COMPARATIVO GERAL" : unidadeSel.toUpperCase();
+            processarEstatisticas(dadosFiltrados, unidadeSel);
+        }
+
+        function processarEstatisticas(dados, modoFiltro) {
+            const total = dados.length;
+            const porDia = {};
+            const porCategoria = {}; 
+
+            dados.forEach(item => {
+                const dataObj = normalizarData(item.data_cadastro);
+                if (!dataObj) return; 
+
+                const diaKey = dataObj.toISOString().split('T')[0];
+                
+                let categoriaKey = resolverNomeUnidade(item);
+                if (modoFiltro !== 'todas') {
+                    categoriaKey = item.setor || item.departamento || "Geral";
+                }
+
+                porDia[diaKey] = (porDia[diaKey] || 0) + 1;
+                porCategoria[categoriaKey] = (porCategoria[categoriaKey] || 0) + 1;
+            });
+
+            const diasUnicos = Object.keys(porDia).length || 1;
+            const media = Math.round(total / diasUnicos);
+            
+            // Lógica Unidade Destaque
+            const sortedUnidades = Object.entries(porCategoria).sort((a,b) => b[1] - a[1]);
+            const lider = sortedUnidades.length > 0 ? sortedUnidades[0] : ["-", 0];
+
+            document.getElementById('kpiTotal').innerText = total.toLocaleString('pt-BR');
+            document.getElementById('kpiMedia').innerText = media.toLocaleString('pt-BR');
+            
+            // --- CORREÇÃO DO ERRO ANTERIOR ---
+            // Agora atualizamos os IDs corretos que estão no HTML acima
+            if (document.getElementById('topUnidadeName')) {
+                document.getElementById('topUnidadeName').innerText = lider[0];
+                document.getElementById('topUnidadeValue').innerText = `${lider[1]} exames`;
+            }
+
+            const listaOrdenada = Object.entries(porCategoria).sort((a,b) => b[1] - a[1]);
+
+            atualizarTabela(listaOrdenada, total);
+            atualizarGraficoRosca(listaOrdenada);
+            atualizarGraficoLinha(porDia, modoFiltro);
+        }
+
+        // 5. GRÁFICOS
+        function atualizarGraficoLinha(porDia, modoFiltro) {
+            const ctx = document.getElementById('evolutionChart').getContext('2d');
+            const dias = Object.keys(porDia).sort();
+            const valores = dias.map(d => porDia[d]);
+            const labels = dias.map(d => {
+                const p = d.split('-'); return `${p[2]}/${p[1]}`;
+            });
+
+            if (evolutionChart) evolutionChart.destroy();
+
+            const cor = modoFiltro === 'todas' ? '#137fec' : '#8b5cf6';
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, cor + '80');
+            gradient.addColorStop(1, cor + '00');
+
+            evolutionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Atendimentos',
+                        data: valores,
+                        borderColor: cor,
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#e2e8f0', borderDash: [5,5] } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function atualizarGraficoRosca(lista) {
+            const ctx = document.getElementById('distributionChart').getContext('2d');
+            const topLista = lista.slice(0, 6);
+            const labels = topLista.map(x => x[0]);
+            const data = topLista.map(x => x[1]);
+            const colors = ['#137fec', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#6366f1'];
+
+            if(distributionChart) distributionChart.destroy();
+
+            distributionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderWidth: 0,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const div = document.getElementById('legendContainer');
+            div.innerHTML = '';
+            topLista.forEach((item, i) => {
+                const cor = colors[i % colors.length];
+                div.innerHTML += `
+                    <div class="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full" style="background-color: ${cor}"></span>
+                            <span class="text-xs font-bold text-slate-700 dark:text-slate-300 truncate max-w-[120px]" title="${item[0]}">${item[0]}</span>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-slate-500">${item[1]}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function atualizarTabela(lista, total) {
+            const tbody = document.getElementById('rankingBody');
+            tbody.innerHTML = '';
+
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-slate-400">Nenhum dado encontrado para o período.</td></tr>';
+                return;
+            }
+
+            lista.forEach(([nome, qtd]) => {
+                const percent = total > 0 ? ((qtd / total) * 100).toFixed(1) : 0;
+                tbody.innerHTML += `
+                    <tr class="group border-b border-slate-50 dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <td class="p-4 pl-6 font-bold text-[#0d141b] dark:text-white">${nome}</td>
+                        <td class="p-4 text-right font-mono font-bold text-primary">${qtd.toLocaleString('pt-BR')}</td>
+                        <td class="p-4 align-middle">
+                            <div class="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-500" style="width: ${percent}%"></div>
+                            </div>
+                        </td>
+                        <td class="p-4 pr-6 text-right text-xs font-bold text-slate-500">${percent}%</td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

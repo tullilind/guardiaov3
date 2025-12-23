@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Exames de Apoio - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "apoio": "#e11d48", // Rose (Cor para Terceirizados)
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1600px] mx-auto">
+            
+            <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <a href="relatorios.html" class="text-sm text-slate-500 hover:text-primary mb-2 flex items-center gap-1 font-bold w-fit transition-colors">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span> Voltar
+                    </a>
+                    <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white flex items-center gap-3">
+                        Controle de Apoio (Terceirizados)
+                        <span class="bg-apoio/10 text-apoio text-xs px-2 py-1 rounded border border-apoio/20">Filtro: "**"</span>
+                    </h1>
+                    <p class="text-slate-500 mt-1">Monitoramento de exames enviados para laboratórios externos.</p>
+                </div>
+                
+                <div class="flex gap-4">
+                    <div class="bg-white dark:bg-surface-dark px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Total Exames</span>
+                        <div id="kpiTotal" class="text-2xl font-extrabold text-apoio">0</div>
+                    </div>
+                    <div class="bg-white dark:bg-surface-dark px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Custo Total</span>
+                        <div id="kpiValor" class="text-2xl font-extrabold text-[#0d141b] dark:text-white">R$ 0,00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 mb-6">
+                <form id="filterForm" class="grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Buscar (Paciente/Cód/Exame)</label>
+                        <input type="text" id="searchInput" class="block w-full pl-3 rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-apoio focus:border-apoio" placeholder="Ex: TSH, Silva, 2025...">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Início</label>
+                        <input type="date" id="dataInicio" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-apoio focus:border-apoio">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Fim</label>
+                        <input type="date" id="dataFim" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-apoio focus:border-apoio">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Unidade Origem</label>
+                        <select id="filtroUnidade" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-apoio focus:border-apoio">
+                            <option value="todas">Todas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full bg-apoio hover:bg-rose-700 text-white font-bold h-[38px] rounded-lg shadow-md transition-colors flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined">filter_list</span> Filtrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-6">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-2">Top 5 Exames Terceirizados</h3>
+                    <p class="text-xs text-slate-500 mb-4">Procedimentos marcados com "**" mais frequentes.</p>
+                    <div class="relative h-64 w-full">
+                        <canvas id="topExamsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-2">Origem por Unidade</h3>
+                    <p class="text-xs text-slate-500 mb-4">Qual unidade gera mais demanda de apoio?</p>
+                    <div class="relative h-48 w-full flex-grow flex items-center justify-center">
+                        <canvas id="originChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden mb-8">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 bg-rose-50 dark:bg-rose-900/10 flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold text-rose-700 dark:text-rose-400 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-lg">fact_check</span>
+                            Consolidado por Tipo de Exame
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Listagem agrupada de todos os procedimentos terceirizados no período.</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto max-h-[400px]">
+                    <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                        <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase sticky top-0 z-10">
+                            <tr>
+                                <th class="p-4 w-16 text-center">Rank</th>
+                                <th class="p-4">Descrição do Exame</th>
+                                <th class="p-4 text-center">Mnemônico</th>
+                                <th class="p-4 text-center">Quantidade</th>
+                                <th class="p-4 text-right">Valor Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaGruposBody" class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <tr><td colspan="5" class="p-8 text-center text-slate-400">Calculando grupos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex justify-between items-center">
+                    <h3 class="font-bold text-[#0d141b] dark:text-white">Rastreabilidade por Paciente</h3>
+                    <span class="text-xs bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-1 rounded font-bold" id="countBadge">0 atendimentos</span>
+                </div>
+                <div class="overflow-x-auto max-h-[600px]">
+                    <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                        <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase sticky top-0 z-10">
+                            <tr>
+                                <th class="p-4 whitespace-nowrap">Código (OH)</th>
+                                <th class="p-4 whitespace-nowrap">Paciente</th>
+                                <th class="p-4 whitespace-nowrap">Exames Enviados</th>
+                                <th class="p-4 whitespace-nowrap">Data</th>
+                                <th class="p-4 whitespace-nowrap">Unidade</th>
+                                <th class="p-4 whitespace-nowrap text-right">Valor Total</th>
+                                <th class="p-4 whitespace-nowrap text-center">Detalhes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaCorpo" class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <tr><td colspan="7" class="p-8 text-center text-slate-400">Carregando dados...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <div id="modalDetalhes" class="fixed inset-0 z-50 hidden bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-surface-dark rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-start bg-slate-50 dark:bg-slate-800/50">
+                <div>
+                    <h3 class="text-xl font-bold text-[#0d141b] dark:text-white" id="modalTitulo">Detalhes do Envio</h3>
+                    <p class="text-sm text-slate-500 mt-1" id="modalSubtitulo">Exames terceirizados deste atendimento</p>
+                </div>
+                <button onclick="fecharModal()" class="text-slate-400 hover:text-red-500 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="p-0 overflow-y-auto flex-grow">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase sticky top-0">
+                        <tr>
+                            <th class="p-4">Exame</th>
+                            <th class="p-4">Mnemônico</th>
+                            <th class="p-4 text-right">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalTabelaBody" class="divide-y divide-slate-100 dark:divide-slate-700 text-slate-600 dark:text-slate-300"></tbody>
+                </table>
+            </div>
+            <div class="p-4 border-t border-slate-100 dark:border-slate-700 flex justify-end bg-slate-50 dark:bg-slate-800/50">
+                <button onclick="fecharModal()" class="bg-primary hover:bg-primary-dark text-white font-bold py-2 px-6 rounded-lg transition-colors">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="layout.js"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        let dadosBrutos = []; 
+        let dadosApoioAgrupados = []; // Agrupado por PACIENTE
+        let topExamsChart = null; 
+        let originChart = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hoje = new Date();
+            const passado = new Date();
+            passado.setDate(hoje.getDate() - 30);
+
+            document.getElementById('dataFim').value = hoje.toISOString().split('T')[0];
+            document.getElementById('dataInicio').value = passado.toISOString().split('T')[0];
+
+            carregarDadosAPI();
+        });
+
+        document.getElementById('filterForm').addEventListener('submit', (e) => { e.preventDefault(); aplicarFiltros(); });
+
+        async function carregarDadosAPI() {
+            const url = `${API_URL}/teste2?limit=10000`; 
+            try {
+                const res = await fetch(url);
+                const json = await res.json();
+                if(json.success) {
+                    dadosBrutos = json.data;
+                    processarDados(dadosBrutos);
+                } else {
+                    alert('Erro na API: ' + json.message);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Falha na conexão.');
+            }
+        }
+
+        function normalizarData(dado) {
+            if (!dado) return null;
+            if (!isNaN(dado) && Number(dado) > 10000) {
+                const serial = Number(dado);
+                const dataJS = new Date((serial - 25569) * 86400 * 1000);
+                const userOffset = dataJS.getTimezoneOffset() * 60 * 1000;
+                return new Date(dataJS.getTime() + userOffset); 
+            }
+            if (typeof dado === 'string') {
+                let data = new Date(dado);
+                if (isNaN(data.getTime())) {
+                    const partes = dado.split(/[\/\-]/); 
+                    if (partes.length === 3) {
+                        if (parseInt(partes[0]) > 1000) data = new Date(partes[0], partes[1]-1, partes[2]);
+                        else data = new Date(partes[2], partes[1]-1, partes[0]);
+                    }
+                }
+                return isNaN(data.getTime()) ? null : data;
+            }
+            return null;
+        }
+
+        function processarDados(dados) {
+            const mapa = new Map();
+
+            // 1. Filtra e Agrupa por Paciente/Atendimento
+            dados.forEach(item => {
+                const desc = item.TA_Desc || "";
+                
+                // Só processa se for exame de apoio (começa com **)
+                if (desc.trim().startsWith("**")) {
+                    const codigo = item.OH_Codi || "S/N";
+
+                    if (!mapa.has(codigo)) {
+                        mapa.set(codigo, {
+                            codigo: codigo,
+                            paciente: `${item.PA_Nome || ''} ${item.PA_Cogn || ''}`.trim(),
+                            unidade: item.OH_Unit || '-',
+                            dataRaw: item.OH_DataEntr || item.data_cadastro,
+                            valorTotal: 0,
+                            exames: [] 
+                        });
+                    }
+
+                    const registro = mapa.get(codigo);
+                    const valor = parseFloat(item.OA_PrezTota || 0);
+                    
+                    registro.valorTotal += valor;
+                    registro.exames.push({
+                        descricao: desc,
+                        mnemonico: item.TA_Mneu || "-",
+                        valor: valor
+                    });
+                }
+            });
+
+            dadosApoioAgrupados = Array.from(mapa.values());
+            popularSelects();
+            aplicarFiltros();
+        }
+
+        function popularSelects() {
+            const selUnidade = document.getElementById('filtroUnidade');
+            const unidades = new Set();
+            dadosApoioAgrupados.forEach(item => {
+                if(item.unidade) unidades.add(item.unidade);
+            });
+            selUnidade.innerHTML = '<option value="todas">Todas</option>';
+            Array.from(unidades).sort().forEach(u => selUnidade.innerHTML += `<option value="${u}">${u}</option>`);
+        }
+
+        function aplicarFiltros() {
+            const busca = document.getElementById('searchInput').value.toLowerCase();
+            const unidadeSel = document.getElementById('filtroUnidade').value;
+            const dtIniStr = document.getElementById('dataInicio').value;
+            const dtFimStr = document.getElementById('dataFim').value;
+
+            const dtIni = dtIniStr ? new Date(dtIniStr) : null;
+            const dtFim = dtFimStr ? new Date(dtFimStr) : null;
+            if(dtIni) dtIni.setHours(0,0,0,0);
+            if(dtFim) dtFim.setHours(23,59,59,999);
+
+            const filtrados = dadosApoioAgrupados.filter(item => {
+                // Texto
+                const examesTexto = item.exames.map(ex => ex.descricao.toLowerCase()).join(' ');
+                const pac = item.paciente.toLowerCase();
+                const cod = item.codigo.toLowerCase();
+                const txtMatch = pac.includes(busca) || cod.includes(busca) || examesTexto.includes(busca);
+
+                // Unidade
+                const unitMatch = unidadeSel === 'todas' || item.unidade === unidadeSel;
+
+                // Data
+                let dataMatch = true;
+                if(dtIni && dtFim) {
+                    const d = normalizarData(item.dataRaw);
+                    if(!d) dataMatch = false;
+                    else dataMatch = d >= dtIni && d <= dtFim;
+                }
+
+                return txtMatch && unitMatch && dataMatch;
+            });
+
+            // GERA A TABELA AGRUPADA (NOVO!)
+            atualizarTabelaAgrupada(filtrados);
+            
+            atualizarTabela(filtrados);
+            atualizarKPIs(filtrados);
+            atualizarGraficos(filtrados);
+        }
+
+        // --- NOVA FUNÇÃO: TABELA CONSOLIDADA DE EXAMES ---
+        function atualizarTabelaAgrupada(listaAtendimentos) {
+            const grupos = {};
+            
+            // Varre todos os atendimentos filtrados e extrai os exames
+            listaAtendimentos.forEach(atend => {
+                atend.exames.forEach(ex => {
+                    const nome = ex.descricao.replace(/\*\*/g, '').trim(); // Remove ** para agrupar bonito
+                    const mnemo = ex.mnemonico;
+                    
+                    if (!grupos[nome]) {
+                        grupos[nome] = { qtd: 0, valor: 0, mnemo: mnemo };
+                    }
+                    grupos[nome].qtd++;
+                    grupos[nome].valor += ex.valor;
+                });
+            });
+
+            // Converte para array e ordena por quantidade
+            const arrayGrupos = Object.entries(grupos)
+                .map(([nome, dados]) => ({ nome, ...dados }))
+                .sort((a,b) => b.qtd - a.qtd);
+
+            const tbody = document.getElementById('tabelaGruposBody');
+            tbody.innerHTML = '';
+
+            if (arrayGrupos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400">Nenhum exame no período.</td></tr>';
+                return;
+            }
+
+            arrayGrupos.forEach((item, index) => {
+                const valorFmt = item.valor.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+                
+                // Destaque para top 3
+                let rankClass = "text-slate-500 font-mono";
+                if(index === 0) rankClass = "text-yellow-600 font-bold text-lg";
+                if(index === 1) rankClass = "text-slate-400 font-bold text-lg";
+                if(index === 2) rankClass = "text-orange-600 font-bold text-lg";
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-rose-50/50 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700 last:border-0">
+                        <td class="p-4 text-center ${rankClass}">#${index + 1}</td>
+                        <td class="p-4 font-bold text-[#0d141b] dark:text-white">
+                            <span class="text-apoio mr-1">**</span>${item.nome}
+                        </td>
+                        <td class="p-4 text-center text-xs font-mono text-slate-500">${item.mnemo}</td>
+                        <td class="p-4 text-center font-bold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                            ${item.qtd}
+                        </td>
+                        <td class="p-4 text-right font-mono font-bold text-apoio">${valorFmt}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function atualizarGraficos(lista) {
+            const countExames = {};
+            const countUnit = {};
+
+            lista.forEach(grupo => {
+                grupo.exames.forEach(ex => {
+                    const nomeLimpo = ex.descricao.replace(/\*\*/g, '').trim();
+                    countExames[nomeLimpo] = (countExames[nomeLimpo] || 0) + 1;
+                    
+                    const unit = grupo.unidade || "N/A";
+                    countUnit[unit] = (countUnit[unit] || 0) + 1;
+                });
+            });
+
+            const top5 = Object.entries(countExames).sort((a,b) => b[1] - a[1]).slice(0, 5);
+            const ctx1 = document.getElementById('topExamsChart').getContext('2d');
+            if(topExamsChart) topExamsChart.destroy();
+
+            topExamsChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: top5.map(x => x[0]),
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: top5.map(x => x[1]),
+                        backgroundColor: '#e11d48',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { grid: {display: false} }, y: { grid: {display: false} } }
+                }
+            });
+
+            const ctx2 = document.getElementById('originChart').getContext('2d');
+            if(originChart) originChart.destroy();
+            
+            originChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(countUnit),
+                    datasets: [{
+                        data: Object.values(countUnit),
+                        backgroundColor: ['#e11d48', '#f43f5e', '#fb7185', '#fda4af'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: { legend: { position: 'right' } }
+                }
+            });
+        }
+
+        function atualizarTabela(lista) {
+            const tbody = document.getElementById('tabelaCorpo');
+            tbody.innerHTML = '';
+            document.getElementById('countBadge').innerText = `${lista.length} Atendimentos`;
+
+            if(lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">Nenhum exame de apoio encontrado.</td></tr>';
+                return;
+            }
+
+            lista.forEach(item => {
+                const d = normalizarData(item.dataRaw);
+                const dataFmt = d ? d.toLocaleDateString('pt-BR') : '-';
+                const valor = item.valorTotal.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+                
+                const nomesExames = item.exames.map(ex => ex.descricao.replace(/\*\*/g, '')).join(', ');
+                const displayExames = nomesExames.length > 50 ? nomesExames.substring(0, 50) + '...' : nomesExames;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700 last:border-0">
+                        <td class="p-4 text-xs font-mono text-primary font-bold">${item.codigo}</td>
+                        <td class="p-4 font-bold text-[#0d141b] dark:text-white text-sm truncate max-w-[200px]" title="${item.paciente}">${item.paciente}</td>
+                        <td class="p-4 text-xs text-slate-600 dark:text-slate-400 truncate max-w-[250px]" title="${nomesExames}">
+                            <span class="text-apoio font-bold mr-1">${item.exames.length}x</span> ${displayExames}
+                        </td>
+                        <td class="p-4 text-xs font-mono text-slate-500">${dataFmt}</td>
+                        <td class="p-4"><span class="bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-xs font-bold">${item.unidade}</span></td>
+                        <td class="p-4 text-right font-mono font-bold text-slate-700 dark:text-slate-300 text-xs">${valor}</td>
+                        <td class="p-4 text-center">
+                            <button onclick="abrirModalDetalhes('${item.codigo}')" class="text-slate-400 hover:text-apoio transition-colors" title="Ver Detalhes">
+                                <span class="material-symbols-outlined">list_alt</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function atualizarKPIs(lista) {
+            const totalExames = lista.reduce((acc, item) => acc + item.exames.length, 0);
+            document.getElementById('kpiTotal').innerText = totalExames;
+            const totalVal = lista.reduce((acc, item) => acc + item.valorTotal, 0);
+            document.getElementById('kpiValor').innerText = totalVal.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+        }
+
+        window.abrirModalDetalhes = function(codigo) {
+            const item = dadosApoioAgrupados.find(x => x.codigo === codigo);
+            if(!item) return;
+
+            document.getElementById('modalTitulo').innerText = `Atendimento #${item.codigo}`;
+            document.getElementById('modalSubtitulo').innerText = `${item.paciente} - ${item.unidade}`;
+
+            const tbody = document.getElementById('modalTabelaBody');
+            tbody.innerHTML = '';
+
+            item.exames.forEach(ex => {
+                const valorExame = ex.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                const descHTML = ex.descricao.replace(/\*\*/g, '<span class="text-apoio font-extrabold text-lg mr-1">**</span>');
+                
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100 dark:border-slate-700 last:border-0">
+                        <td class="p-4 font-medium text-[#0d141b] dark:text-white">${descHTML}</td>
+                        <td class="p-4 text-xs font-mono text-slate-500">${ex.mnemonico || '-'}</td>
+                        <td class="p-4 text-right font-mono text-xs">${valorExame}</td>
+                    </tr>
+                `;
+            });
+
+            const totalFmt = item.valorTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            tbody.innerHTML += `<tr class="bg-slate-50 dark:bg-slate-800/50 font-bold"><td colspan="2" class="p-4 text-right uppercase text-xs">Total do Envio</td><td class="p-4 text-right text-apoio">${totalFmt}</td></tr>`;
+
+            document.getElementById('modalDetalhes').classList.remove('hidden');
+        }
+
+        window.fecharModal = function() {
+            document.getElementById('modalDetalhes').classList.add('hidden');
+        }
+
+    </script>
+</body>
+</html>

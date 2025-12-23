@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Faturamento e Logs - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-10 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            
+            <div class="mb-8">
+                <a href="exportar.html" class="text-sm text-slate-500 hover:text-primary mb-2 flex items-center gap-1 font-bold">
+                    <span class="material-symbols-outlined text-sm">arrow_back</span> Voltar
+                </a>
+                <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white">Faturamento & Auditoria</h1>
+                <p class="text-slate-500 mt-1">Importação de arquivos financeiros (Layout TESTE2) e logs de operações.</p>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 mb-10">
+                <h2 class="text-lg font-bold text-[#0d141b] dark:text-white mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-emerald-500">upload_file</span>
+                    Importar Arquivo Financeiro (TESTE2)
+                </h2>
+
+                <form id="formTeste2" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Arquivo TESTE2_convertido.xlsx</label>
+                        <div class="relative flex items-center">
+                            <input type="file" id="arquivoInput" accept=".xlsx, .xls" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 dark:file:bg-emerald-900/20 dark:file:text-emerald-400 cursor-pointer border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800" required>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">Campos esperados: OH_Codi, OH_DataEntr, OH_Medi, OH_Repa...</p>
+                    </div>
+
+                    <div>
+                        <button type="submit" id="btnEnviar" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-lg shadow-md flex items-center justify-center gap-2 transition-all hover:scale-[1.02]">
+                            <span class="material-symbols-outlined">publish</span>
+                            <span>Processar Lote</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-white/5">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#0d141b] dark:text-white">Histórico de Importações</h3>
+                        <p class="text-xs text-slate-500">Últimos 50 registros de atividade.</p>
+                    </div>
+                    <button onclick="carregarLogs()" class="text-primary hover:bg-primary/10 p-2 rounded-full transition-colors" title="Recarregar">
+                        <span class="material-symbols-outlined">refresh</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                        <thead class="bg-slate-50 dark:bg-slate-800 text-xs uppercase font-bold text-slate-500">
+                            <tr>
+                                <th class="p-4">Data/Hora</th>
+                                <th class="p-4">Arquivo</th>
+                                <th class="p-4">Tipo</th>
+                                <th class="p-4 text-center">Registros</th>
+                                <th class="p-4 text-center">Status</th>
+                                <th class="p-4 text-right">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaLogsBody" class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <tr><td colspan="6" class="p-8 text-center text-slate-400">Carregando logs...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <div id="customModal" class="relative z-[60] hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div id="modalBackdrop" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity duration-300 ease-out opacity-0"></div>
+
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                
+                <div id="modalPanel" class="relative transform overflow-hidden rounded-2xl bg-white dark:bg-[#1a2632] text-left shadow-2xl transition-all duration-300 ease-out opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95 sm:w-full sm:max-w-sm border border-slate-100 dark:border-slate-700">
+                    
+                    <div class="px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div id="modalIconBg" class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-green-100 sm:mx-0 sm:h-10 sm:w-10">
+                                <span id="modalIcon" class="material-symbols-outlined text-green-600">check</span>
+                            </div>
+                            
+                            <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left w-full">
+                                <h3 class="text-lg font-bold leading-6 text-gray-900 dark:text-white" id="modalTitle">Título</h3>
+                                <div class="mt-2">
+                                    <p class="text-sm text-slate-500 dark:text-slate-300" id="modalMessage">Mensagem...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-slate-800/50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                        <button type="button" onclick="fecharModal()" id="modalBtn" class="inline-flex w-full justify-center rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 sm:ml-3 sm:w-auto transition-transform hover:scale-105">
+                            OK
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="layout.js"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        // --- LÓGICA DO MODAL/POPUP ---
+        const modal = document.getElementById('customModal');
+        const backdrop = document.getElementById('modalBackdrop');
+        const panel = document.getElementById('modalPanel');
+        const titleEl = document.getElementById('modalTitle');
+        const msgEl = document.getElementById('modalMessage');
+        const iconBg = document.getElementById('modalIconBg');
+        const icon = document.getElementById('modalIcon');
+        const btn = document.getElementById('modalBtn');
+
+        // Abre o Modal
+        window.abrirModal = function(titulo, mensagem, tipo = 'success') {
+            // Cores baseadas no tipo
+            if (tipo === 'success') {
+                iconBg.className = 'mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30 sm:mx-0 sm:h-10 sm:w-10';
+                icon.className = 'material-symbols-outlined text-green-600 dark:text-green-400';
+                icon.innerText = 'check_circle';
+                btn.className = 'inline-flex w-full justify-center rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-green-500 sm:ml-3 sm:w-auto transition-transform hover:scale-105';
+            } else {
+                iconBg.className = 'mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30 sm:mx-0 sm:h-10 sm:w-10';
+                icon.className = 'material-symbols-outlined text-red-600 dark:text-red-400';
+                icon.innerText = 'error';
+                btn.className = 'inline-flex w-full justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-red-500 sm:ml-3 sm:w-auto transition-transform hover:scale-105';
+            }
+
+            titleEl.innerText = titulo;
+            msgEl.innerHTML = mensagem;
+
+            // Mostra com animação
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+                panel.classList.add('opacity-100', 'translate-y-0', 'sm:scale-100');
+            }, 10);
+        }
+
+        // Fecha o Modal
+        window.fecharModal = function() {
+            backdrop.classList.add('opacity-0');
+            panel.classList.remove('opacity-100', 'translate-y-0', 'sm:scale-100');
+            panel.classList.add('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // --- LÓGICA DA PÁGINA ---
+        const form = document.getElementById('formTeste2');
+        const fileInput = document.getElementById('arquivoInput');
+        const btnEnviar = document.getElementById('btnEnviar');
+        const tabelaBody = document.getElementById('tabelaLogsBody');
+
+        // 1. ENVIAR ARQUIVO (POST /importar/teste2)
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if(!fileInput.files[0]) {
+                abrirModal('Atenção', 'Selecione um arquivo Excel para continuar.', 'error');
+                return;
+            }
+
+            const textoOriginal = btnEnviar.innerHTML;
+            btnEnviar.disabled = true;
+            btnEnviar.innerHTML = `<span class="material-symbols-outlined animate-spin">sync</span> Processando...`;
+
+            const formData = new FormData();
+            formData.append('arquivo', fileInput.files[0]);
+
+            try {
+                const res = await fetch(`${API_URL}/importar/teste2`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const json = await res.json();
+
+                if (res.ok && json.success) {
+                    abrirModal(
+                        'Importação Concluída!', 
+                        `O arquivo foi processado com sucesso.<br><br><b>Registros:</b> ${json.data.importados} de ${json.data.total}`, 
+                        'success'
+                    );
+                    fileInput.value = ''; 
+                    carregarLogs(); 
+                } else {
+                    abrirModal('Falha na Importação', json.message || 'Erro desconhecido.', 'error');
+                }
+            } catch (error) {
+                console.error(error);
+                abrirModal('Erro de Conexão', 'Não foi possível conectar ao servidor.', 'error');
+            } finally {
+                btnEnviar.disabled = false;
+                btnEnviar.innerHTML = textoOriginal;
+            }
+        });
+
+        // 2. CARREGAR LOGS (GET /importar/logs)
+        async function carregarLogs() {
+            try {
+                const res = await fetch(`${API_URL}/importar/logs`);
+                const json = await res.json();
+
+                if (json.success) {
+                    renderizarTabela(json.data);
+                }
+            } catch (error) {
+                console.error("Erro logs:", error);
+                tabelaBody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-red-500">Erro ao carregar histórico.</td></tr>`;
+            }
+        }
+
+        function renderizarTabela(logs) {
+            if (logs.length === 0) {
+                tabelaBody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">Nenhum registro encontrado.</td></tr>`;
+                return;
+            }
+
+            // AQUI ESTAVA O ERRO ANTERIOR: A STRING TEMPLATE AGORA ESTÁ COMPLETA
+            tabelaBody.innerHTML = logs.map(log => {
+                let statusBadge = log.erros > 0 
+                    ? `<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold">Com Erros (${log.erros})</span>`
+                    : `<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-bold">Sucesso</span>`;
+
+                const dataFormatada = new Date(log.created_at).toLocaleString('pt-BR');
+
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <td class="p-4 font-mono text-xs">${dataFormatada}</td>
+                        <td class="p-4 font-medium text-[#0d141b] dark:text-white truncate max-w-[150px]" title="${log.arquivo_nome}">${log.arquivo_nome}</td>
+                        <td class="p-4">${log.tipo_dados}</td>
+                        <td class="p-4 text-center font-bold">${log.importados} <span class="text-slate-400 font-normal">/ ${log.total_linhas}</span></td>
+                        <td class="p-4 text-center">${statusBadge}</td>
+                        <td class="p-4 text-right">
+                            <button onclick="alert('Detalhes: ' + '${(log.detalhes || "").replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-primary transition-colors" title="Ver Detalhes">
+                                <span class="material-symbols-outlined">info</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Expor para o botão refresh funcionar
+        window.carregarLogs = carregarLogs;
+
+        // Iniciar
+        document.addEventListener('DOMContentLoaded', carregarLogs);
+    </script>
+</body>
+</html>

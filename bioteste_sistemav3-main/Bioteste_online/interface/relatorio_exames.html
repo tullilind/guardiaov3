@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Faturamento de Exames - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "money": "#10b981", // Verde Financeiro
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1600px] mx-auto">
+            
+            <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <a href="relatorios.html" class="text-sm text-slate-500 hover:text-primary mb-2 flex items-center gap-1 font-bold w-fit transition-colors">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span> Voltar
+                    </a>
+                    <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white">Relatório de Faturamento</h1>
+                    <p class="text-slate-500 mt-1">Consolidação financeira por unidade, convênio e atendimento.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full md:w-auto">
+                    <div class="bg-white dark:bg-surface-dark px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Faturamento Total</span>
+                        <div id="kpiFaturamento" class="text-2xl font-extrabold text-money">R$ 0,00</div>
+                    </div>
+                    <div class="bg-white dark:bg-surface-dark px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Total Atendimentos</span>
+                        <div id="kpiAtendimentos" class="text-2xl font-extrabold text-[#0d141b] dark:text-white">0</div>
+                    </div>
+                    <div class="bg-white dark:bg-surface-dark px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Ticket Médio</span>
+                        <div id="kpiTicket" class="text-2xl font-extrabold text-blue-600">R$ 0,00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 mb-6">
+                <form id="filterForm" class="grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
+                    
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Buscar (Paciente/Médico)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="material-symbols-outlined text-slate-400">search</span>
+                            </span>
+                            <input type="text" id="searchInput" class="block w-full pl-10 rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-primary focus:border-primary" placeholder="Nome do paciente...">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">De</label>
+                        <input type="date" id="dataInicio" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-primary focus:border-primary">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Até</label>
+                        <input type="date" id="dataFim" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-primary focus:border-primary">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Unidade</label>
+                        <select id="filtroUnidade" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-primary focus:border-primary">
+                            <option value="todas">Todas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Convênio</label>
+                        <select id="filtroConvenio" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-primary focus:border-primary">
+                            <option value="todos">Todos</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                
+                <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-money">attach_money</span>
+                        Faturamento por Unidade
+                    </h3>
+                    <div class="relative w-full h-64">
+                        <canvas id="chartUnidade"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-blue-500">pie_chart</span>
+                        Share de Convênios (Top 5)
+                    </h3>
+                    <div class="relative w-full h-64 flex justify-center">
+                        <canvas id="chartConvenio"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex justify-between items-center">
+                    <h3 class="font-bold text-[#0d141b] dark:text-white">Detalhamento dos Atendimentos</h3>
+                    <span class="text-xs text-slate-500" id="contadorTabela">0 registros</span>
+                </div>
+                <div class="overflow-x-auto max-h-[600px]">
+                    <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                        <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase sticky top-0 border-b border-slate-200 dark:border-slate-700 z-10">
+                            <tr>
+                                <th class="p-4 whitespace-nowrap">Código (OH)</th>
+                                <th class="p-4 whitespace-nowrap">Paciente</th>
+                                <th class="p-4 whitespace-nowrap">Data</th>
+                                <th class="p-4 whitespace-nowrap">Unidade</th>
+                                <th class="p-4 whitespace-nowrap">Convênio</th>
+                                <th class="p-4 whitespace-nowrap text-center">Exames</th>
+                                <th class="p-4 whitespace-nowrap text-right">Total (R$)</th>
+                                <th class="p-4 whitespace-nowrap text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaCorpo" class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <tr><td colspan="8" class="p-8 text-center text-slate-400">Carregando dados...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <div id="modalDetalhes" class="fixed inset-0 z-50 hidden bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-surface-dark rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-start bg-slate-50 dark:bg-slate-800/50">
+                <div>
+                    <h3 class="text-xl font-bold text-[#0d141b] dark:text-white" id="modalTitulo">Detalhes</h3>
+                    <p class="text-sm text-slate-500 mt-1" id="modalSubtitulo">Lista de exames</p>
+                </div>
+                <button onclick="fecharModal()" class="text-slate-400 hover:text-red-500 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="p-0 overflow-y-auto flex-grow">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase sticky top-0">
+                        <tr>
+                            <th class="p-4">Exame</th>
+                            <th class="p-4">Cód. Tabela</th>
+                            <th class="p-4 text-right">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalTabelaBody" class="divide-y divide-slate-100 dark:divide-slate-700 text-slate-600 dark:text-slate-300"></tbody>
+                </table>
+            </div>
+            <div class="p-4 border-t border-slate-100 dark:border-slate-700 flex justify-end bg-slate-50 dark:bg-slate-800/50">
+                <button onclick="fecharModal()" class="bg-primary hover:bg-primary-dark text-white font-bold py-2 px-6 rounded-lg transition-colors">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="layout.js"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        // Variáveis Globais
+        let dadosBrutos = []; 
+        let dadosAgrupados = []; 
+        let chartUnidade = null;
+        let chartConvenio = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hoje = new Date();
+            const passado = new Date();
+            passado.setDate(hoje.getDate() - 30); // Padrão 30 dias
+
+            document.getElementById('dataFim').value = hoje.toISOString().split('T')[0];
+            document.getElementById('dataInicio').value = passado.toISOString().split('T')[0];
+
+            carregarDadosAPI();
+        });
+
+        // Listeners para filtros (Data, Unidade, Convênio, Texto)
+        ['dataInicio', 'dataFim', 'filtroUnidade', 'filtroConvenio', 'searchInput'].forEach(id => {
+            const el = document.getElementById(id);
+            if(el) {
+                // Para inputs de texto, usa evento 'input' com debounce seria ideal, mas 'change' ou submit servem
+                // Aqui vamos usar 'change' para selects e datas, e o form submit para garantir
+                el.addEventListener('change', aplicarFiltros);
+            }
+        });
+        
+        document.getElementById('filterForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            aplicarFiltros();
+        });
+
+        // 1. CARREGAR DADOS
+        async function carregarDadosAPI() {
+            // Puxa 10.000 registros para garantir que temos massa de dados para calcular totais
+            const url = `${API_URL}/teste2?limit=10000`; 
+            
+            try {
+                const res = await fetch(url);
+                const json = await res.json();
+
+                if(json.success) {
+                    dadosBrutos = json.data;
+                    processarDados(dadosBrutos);
+                } else {
+                    alert('Erro na API: ' + json.message);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Falha na conexão com o servidor.');
+            }
+        }
+
+        // 2. NORMALIZAR DATA E VALORES
+        function normalizarData(dado) {
+            if (!dado) return null;
+            if (!isNaN(dado) && Number(dado) > 10000) {
+                const serial = Number(dado);
+                const dataJS = new Date((serial - 25569) * 86400 * 1000);
+                const userOffset = dataJS.getTimezoneOffset() * 60 * 1000;
+                return new Date(dataJS.getTime() + userOffset); 
+            }
+            if (typeof dado === 'string') {
+                let data = new Date(dado);
+                if (isNaN(data.getTime())) {
+                    const partes = dado.split(/[\/\-]/); 
+                    if (partes.length === 3) {
+                        if (parseInt(partes[0]) > 1000) data = new Date(partes[0], partes[1]-1, partes[2]);
+                        else data = new Date(partes[2], partes[1]-1, partes[0]);
+                    }
+                }
+                return isNaN(data.getTime()) ? null : data;
+            }
+            return null;
+        }
+
+        function parseValor(valor) {
+            if (!valor) return 0;
+            if (typeof valor === 'number') return valor;
+            // Trata "5,14" -> 5.14
+            return parseFloat(valor.replace(',', '.'));
+        }
+
+        // 3. PROCESSAR E AGRUPAR
+        function processarDados(dados) {
+            const mapa = new Map();
+
+            dados.forEach(item => {
+                const codigo = item.OH_Codi; // Chave: Código do Pedido
+                if (!codigo) return; // Pula se não tiver código
+
+                if (!mapa.has(codigo)) {
+                    mapa.set(codigo, {
+                        codigo: codigo,
+                        paciente: `${item.PA_Nome || ''} ${item.PA_Cogn || ''}`.trim() || 'Sem Nome',
+                        medico: `${item.RM_Nome || ''} ${item.RM_Cogn || ''}`.trim() || 'Não Inf.',
+                        convenio: item.OH_Conv || 'Não Inf.',
+                        unidade: item.OH_Unit || 'Não Inf.',
+                        // Tenta pegar a data de várias fontes possíveis
+                        dataRaw: item.OH_DataEntr || item.data_cadastro,
+                        valorTotal: 0,
+                        exames: [] 
+                    });
+                }
+                const registro = mapa.get(codigo);
+                
+                // Soma Valor
+                const valor = parseValor(item.OA_PrezTota || item.TI_PrezTota);
+                registro.valorTotal += valor;
+                
+                // Adiciona Exame
+                registro.exames.push({
+                    descricao: item.TA_Desc || "Exame",
+                    mnemonico: item.TA_Mneu || "-",
+                    valor: valor
+                });
+            });
+
+            dadosAgrupados = Array.from(mapa.values());
+            popularSelects();
+            aplicarFiltros(); 
+        }
+
+        function popularSelects() {
+            const selUnidade = document.getElementById('filtroUnidade');
+            const selConvenio = document.getElementById('filtroConvenio');
+            const unidades = new Set();
+            const convenios = new Set();
+
+            dadosAgrupados.forEach(item => {
+                if(item.unidade) unidades.add(item.unidade);
+                if(item.convenio) convenios.add(item.convenio);
+            });
+
+            selUnidade.innerHTML = '<option value="todas">Todas</option>';
+            Array.from(unidades).sort().forEach(u => selUnidade.innerHTML += `<option value="${u}">${u}</option>`);
+
+            selConvenio.innerHTML = '<option value="todos">Todos</option>';
+            Array.from(convenios).sort().forEach(c => selConvenio.innerHTML += `<option value="${c}">${c}</option>`);
+        }
+
+        // 4. APLICAR FILTROS
+        function aplicarFiltros() {
+            const busca = document.getElementById('searchInput').value.toLowerCase();
+            const unidadeSel = document.getElementById('filtroUnidade').value;
+            const convenioSel = document.getElementById('filtroConvenio').value;
+            const dtIniStr = document.getElementById('dataInicio').value;
+            const dtFimStr = document.getElementById('dataFim').value;
+
+            const dtIni = dtIniStr ? new Date(dtIniStr) : null;
+            const dtFim = dtFimStr ? new Date(dtFimStr) : null;
+            if(dtFim) dtFim.setHours(23, 59, 59, 999);
+            if(dtIni) dtIni.setHours(0, 0, 0, 0);
+
+            const filtrados = dadosAgrupados.filter(item => {
+                // 1. Texto
+                const textoMatch = item.paciente.toLowerCase().includes(busca) || 
+                                   item.medico.toLowerCase().includes(busca) || 
+                                   item.codigo.includes(busca);
+
+                // 2. Selects
+                const unidadeMatch = (unidadeSel === 'todas') || (item.unidade === unidadeSel);
+                const convenioMatch = (convenioSel === 'todos') || (item.convenio === convenioSel);
+
+                // 3. Data
+                let dataMatch = true;
+                if (dtIni && dtFim) {
+                    const d = normalizarData(item.dataRaw);
+                    if (!d) dataMatch = false;
+                    else dataMatch = d >= dtIni && d <= dtFim;
+                }
+
+                return textoMatch && unidadeMatch && convenioMatch && dataMatch;
+            });
+
+            atualizarTabela(filtrados);
+            atualizarKPIs(filtrados);
+            atualizarGraficos(filtrados);
+        }
+
+        // 5. ATUALIZAR GRÁFICOS
+        function atualizarGraficos(lista) {
+            // Agrupamento para gráficos
+            const porUnidade = {};
+            const porConvenio = {};
+
+            lista.forEach(item => {
+                const u = item.unidade;
+                const c = item.convenio;
+                const v = item.valorTotal;
+
+                porUnidade[u] = (porUnidade[u] || 0) + v;
+                porConvenio[c] = (porConvenio[c] || 0) + v;
+            });
+
+            // --- GRÁFICO 1: FATURAMENTO POR UNIDADE ---
+            const labelsUnidade = Object.keys(porUnidade);
+            const dataUnidade = Object.values(porUnidade);
+
+            const ctxUnidade = document.getElementById('chartUnidade').getContext('2d');
+            if(chartUnidade) chartUnidade.destroy();
+
+            chartUnidade = new Chart(ctxUnidade, {
+                type: 'bar',
+                data: {
+                    labels: labelsUnidade,
+                    datasets: [{
+                        label: 'Faturamento (R$)',
+                        data: dataUnidade,
+                        backgroundColor: '#10b981', // Verde Money
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            grid: { color: '#e5e7eb' },
+                            ticks: { callback: (val) => 'R$ ' + val }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // --- GRÁFICO 2: SHARE POR CONVÊNIO (Top 5) ---
+            const sortedConvenios = Object.entries(porConvenio).sort((a,b) => b[1] - a[1]).slice(0, 5);
+            
+            const ctxConvenio = document.getElementById('chartConvenio').getContext('2d');
+            if(chartConvenio) chartConvenio.destroy();
+
+            chartConvenio = new Chart(ctxConvenio, {
+                type: 'doughnut',
+                data: {
+                    labels: sortedConvenios.map(x => x[0]),
+                    datasets: [{
+                        data: sortedConvenios.map(x => x[1]),
+                        backgroundColor: ['#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: { 
+                        legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } 
+                    }
+                }
+            });
+        }
+
+        // 6. TABELA E KPIs
+        function atualizarTabela(lista) {
+            const tbody = document.getElementById('tabelaCorpo');
+            const contador = document.getElementById('contadorTabela');
+            tbody.innerHTML = '';
+            
+            contador.innerText = `${lista.length} registros`;
+
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-slate-400">Nenhum registro encontrado.</td></tr>';
+                return;
+            }
+
+            // Paginação Virtual (apenas exibe os primeiros 100 para não travar o DOM)
+            lista.slice(0, 100).forEach(item => {
+                const valorFmt = item.valorTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                const d = normalizarData(item.dataRaw);
+                const dataFmt = d ? d.toLocaleDateString('pt-BR') : '-';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-50 dark:border-slate-800 last:border-0">
+                        <td class="p-4 font-mono text-xs font-bold text-primary">${item.codigo}</td>
+                        <td class="p-4 font-bold text-[#0d141b] dark:text-white truncate max-w-[200px]" title="${item.paciente}">${item.paciente}</td>
+                        <td class="p-4 text-xs font-mono text-slate-500">${dataFmt}</td>
+                        <td class="p-4 text-xs font-medium">${item.unidade}</td>
+                        <td class="p-4 text-xs text-slate-600 dark:text-slate-400 truncate max-w-[150px]">${item.convenio}</td>
+                        <td class="p-4 text-center font-bold text-slate-700 dark:text-slate-300">${item.exames.length}</td>
+                        <td class="p-4 text-right font-mono font-bold text-money">${valorFmt}</td>
+                        <td class="p-4 text-center">
+                            <button onclick="abrirModalDetalhes('${item.codigo}')" class="text-slate-400 hover:text-primary transition-colors p-1" title="Ver Detalhes">
+                                <span class="material-symbols-outlined">list_alt</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function atualizarKPIs(lista) {
+            const totalAtend = lista.length;
+            const totalFat = lista.reduce((acc, item) => acc + item.valorTotal, 0);
+            const ticket = totalAtend > 0 ? (totalFat / totalAtend) : 0;
+
+            document.getElementById('kpiAtendimentos').innerText = totalAtend.toLocaleString('pt-BR');
+            document.getElementById('kpiFaturamento').innerText = totalFat.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('kpiTicket').innerText = ticket.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // 7. MODAL
+        window.abrirModalDetalhes = function(codigo) {
+            const item = dadosAgrupados.find(x => x.codigo === codigo);
+            if(!item) return;
+
+            document.getElementById('modalTitulo').innerText = `Pedido #${item.codigo}`;
+            document.getElementById('modalSubtitulo').innerText = `${item.paciente} - ${item.convenio}`;
+
+            const tbody = document.getElementById('modalTabelaBody');
+            tbody.innerHTML = '';
+
+            item.exames.forEach(ex => {
+                const v = ex.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100 dark:border-slate-700 last:border-0">
+                        <td class="p-4 font-medium text-[#0d141b] dark:text-white">${ex.descricao}</td>
+                        <td class="p-4 text-xs font-mono text-slate-500">${ex.mnemonico}</td>
+                        <td class="p-4 text-right font-mono text-xs text-slate-600 dark:text-slate-400">${v}</td>
+                    </tr>
+                `;
+            });
+
+            const total = item.valorTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            tbody.innerHTML += `<tr class="bg-slate-50 dark:bg-slate-800/50 font-bold"><td colspan="2" class="p-4 text-right text-xs uppercase">Total</td><td class="p-4 text-right text-money">${total}</td></tr>`;
+
+            document.getElementById('modalDetalhes').classList.remove('hidden');
+        }
+
+        window.fecharModal = function() {
+            document.getElementById('modalDetalhes').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

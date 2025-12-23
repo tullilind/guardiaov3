@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>CRM Médico - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "crm": "#8b5cf6", // Violeta
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1600px] mx-auto">
+            
+            <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <a href="relatorios.html" class="text-sm text-slate-500 hover:text-primary mb-2 flex items-center gap-1 font-bold w-fit transition-colors">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span> Voltar
+                    </a>
+                    <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white flex items-center gap-3">
+                        Médicos Solicitantes (CRM)
+                    </h1>
+                    <p class="text-slate-500 mt-1">Ranking de prescritores por volume de pacientes e faturamento gerado.</p>
+                </div>
+                
+                <div class="flex gap-4">
+                    <div class="bg-white dark:bg-surface-dark px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Médicos Ativos</span>
+                        <div id="kpiTotalMedicos" class="text-2xl font-extrabold text-crm">0</div>
+                    </div>
+                    <div class="bg-white dark:bg-surface-dark px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Faturamento Médico</span>
+                        <div id="kpiValorTotal" class="text-2xl font-extrabold text-[#0d141b] dark:text-white">R$ 0,00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 mb-6">
+                <form id="filterForm" class="grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
+                    
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Buscar Médico</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="material-symbols-outlined text-slate-400">search</span>
+                            </span>
+                            <input type="text" id="searchInput" class="block w-full pl-10 rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-crm focus:border-crm" placeholder="Nome do médico...">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">De</label>
+                        <input type="date" id="dataInicio" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-crm focus:border-crm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Até</label>
+                        <input type="date" id="dataFim" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-crm focus:border-crm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Unidade</label>
+                        <select id="filtroUnidade" class="block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-crm focus:border-crm">
+                            <option value="todas">Todas</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="w-full bg-crm hover:bg-violet-700 text-white font-bold h-[38px] rounded-lg shadow-md transition-colors flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined">filter_list</span> Filtrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-6">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-2">Top 5 Prescritores (Volume)</h3>
+                    <p class="text-xs text-slate-500 mb-4">Quem envia mais pacientes?</p>
+                    <div class="relative h-64 w-full">
+                        <canvas id="topVolumeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-2">Top 5 Prescritores (Faturamento)</h3>
+                    <p class="text-xs text-slate-500 mb-4">Quem gera mais receita?</p>
+                    <div class="relative h-64 w-full">
+                        <canvas id="topValueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 bg-violet-50 dark:bg-violet-900/10 flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold text-violet-700 dark:text-violet-400 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-lg">medical_services</span>
+                            Ranking de Parceiros
+                        </h3>
+                    </div>
+                    <span class="text-xs font-mono bg-white dark:bg-slate-800 px-2 py-1 rounded border border-slate-200 dark:border-slate-700" id="countBadge">0 médicos</span>
+                </div>
+                <div class="overflow-x-auto max-h-[600px]">
+                    <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                        <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase sticky top-0 z-10">
+                            <tr>
+                                <th class="p-4 w-16 text-center">Pos.</th>
+                                <th class="p-4">Médico Solicitante</th>
+                                <th class="p-4 text-center">Pacientes</th>
+                                <th class="p-4 text-center">Exames</th>
+                                <th class="p-4 text-right">Ticket Médio</th>
+                                <th class="p-4 text-right">Faturamento Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaCorpo" class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <tr><td colspan="6" class="p-8 text-center text-slate-400">Carregando dados...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <script src="layout.js"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        let dadosBrutos = []; // Mantém TODOS os dados originais
+        let topVolumeChart = null;
+        let topValueChart = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hoje = new Date();
+            const passado = new Date();
+            passado.setDate(hoje.getDate() - 30);
+
+            document.getElementById('dataFim').value = hoje.toISOString().split('T')[0];
+            document.getElementById('dataInicio').value = passado.toISOString().split('T')[0];
+
+            carregarDadosAPI();
+        });
+
+        document.getElementById('filterForm').addEventListener('submit', (e) => { e.preventDefault(); aplicarFiltros(); });
+        document.getElementById('filtroUnidade').addEventListener('change', aplicarFiltros);
+
+        async function carregarDadosAPI() {
+            // Busca tudo para filtrar no front com precisão
+            const url = `${API_URL}/teste2?limit=10000`; 
+            try {
+                const res = await fetch(url);
+                const json = await res.json();
+                if(json.success) {
+                    dadosBrutos = json.data;
+                    popularSelectUnidades();
+                    aplicarFiltros();
+                } else {
+                    alert('Erro na API: ' + json.message);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Falha na conexão.');
+            }
+        }
+
+        function normalizarData(dado) {
+            if (!dado) return null;
+            if (!isNaN(dado) && Number(dado) > 10000) {
+                const serial = Number(dado);
+                const dataJS = new Date((serial - 25569) * 86400 * 1000);
+                const userOffset = dataJS.getTimezoneOffset() * 60 * 1000;
+                return new Date(dataJS.getTime() + userOffset); 
+            }
+            if (typeof dado === 'string') {
+                let data = new Date(dado);
+                if (isNaN(data.getTime())) {
+                    const partes = dado.split(/[\/\-]/); 
+                    if (partes.length === 3) {
+                        if (parseInt(partes[0]) > 1000) data = new Date(partes[0], partes[1]-1, partes[2]);
+                        else data = new Date(partes[2], partes[1]-1, partes[0]);
+                    }
+                }
+                return isNaN(data.getTime()) ? null : data;
+            }
+            return null;
+        }
+
+        function resolverNomeUnidade(item) {
+            let u = item.pcoleta || item.posto_coleta || item.Unidade || item.unidade || item.OH_Unit;
+            return (!u || u.trim() === "") ? "Não Informado" : u;
+        }
+
+        function popularSelectUnidades() {
+            const select = document.getElementById('filtroUnidade');
+            const unidades = new Set();
+            dadosBrutos.forEach(item => {
+                const u = resolverNomeUnidade(item);
+                if(u && u !== 'Não Informado') unidades.add(u);
+            });
+            select.innerHTML = '<option value="todas">Todas</option>';
+            Array.from(unidades).sort().forEach(u => select.innerHTML += `<option value="${u}">${u}</option>`);
+        }
+
+        // --- FILTRO E REAGRUPAMENTO DINÂMICO ---
+        function aplicarFiltros() {
+            const busca = document.getElementById('searchInput').value.toLowerCase();
+            const unidadeSel = document.getElementById('filtroUnidade').value;
+            const dtIniStr = document.getElementById('dataInicio').value;
+            const dtFimStr = document.getElementById('dataFim').value;
+
+            const dtIni = dtIniStr ? new Date(dtIniStr) : null;
+            const dtFim = dtFimStr ? new Date(dtFimStr) : null;
+            if(dtIni) dtIni.setHours(0,0,0,0);
+            if(dtFim) dtFim.setHours(23,59,59,999);
+
+            // 1. Filtra os registros BRUTOS (Exames individuais)
+            const registrosFiltrados = dadosBrutos.filter(item => {
+                // Filtro Unidade
+                if (unidadeSel !== 'todas' && resolverNomeUnidade(item) !== unidadeSel) return false;
+
+                // Filtro Data
+                if (dtIni && dtFim) {
+                    const d = normalizarData(item.OH_DataEntr || item.data_cadastro);
+                    if (!d || d < dtIni || d > dtFim) return false;
+                }
+
+                // Filtro Texto (Nome Médico)
+                const medico = `${item.RM_Nome || ''} ${item.RM_Cogn || ''}`.toLowerCase();
+                if (busca && !medico.includes(busca)) return false;
+
+                return true;
+            });
+
+            // 2. Agrupa os registros filtrados por Médico
+            const medicosMap = new Map();
+
+            registrosFiltrados.forEach(item => {
+                let nomeMedico = `${item.RM_Nome || ''} ${item.RM_Cogn || ''}`.trim();
+                if (!nomeMedico) nomeMedico = "NÃO INFORMADO";
+
+                const codAtendimento = item.OH_Codi; // Para contar pacientes únicos
+                const valor = parseFloat(item.OA_PrezTota || 0);
+
+                if (!medicosMap.has(nomeMedico)) {
+                    medicosMap.set(nomeMedico, {
+                        nome: nomeMedico,
+                        faturamento: 0,
+                        totalExames: 0,
+                        atendimentosUnicos: new Set()
+                    });
+                }
+
+                const entry = medicosMap.get(nomeMedico);
+                entry.faturamento += valor;
+                entry.totalExames++;
+                if (codAtendimento) entry.atendimentosUnicos.add(codAtendimento);
+            });
+
+            // Converte para array final
+            const listaMedicos = Array.from(medicosMap.values()).map(m => ({
+                nome: m.nome,
+                faturamento: m.faturamento,
+                totalExames: m.totalExames,
+                qtdPacientes: m.atendimentosUnicos.size
+            }));
+
+            // Ordena por Faturamento
+            listaMedicos.sort((a,b) => b.faturamento - a.faturamento);
+
+            atualizarTabela(listaMedicos);
+            atualizarKPIs(listaMedicos);
+            atualizarGraficos(listaMedicos);
+        }
+
+        function atualizarGraficos(lista) {
+            // Top 5 Volume (Pacientes)
+            const topVol = [...lista].sort((a,b) => b.qtdPacientes - a.qtdPacientes).slice(0, 5);
+            
+            // Top 5 Valor
+            const topVal = [...lista].sort((a,b) => b.faturamento - a.faturamento).slice(0, 5);
+
+            // Chart 1: Volume
+            const ctx1 = document.getElementById('topVolumeChart').getContext('2d');
+            if(topVolumeChart) topVolumeChart.destroy();
+
+            topVolumeChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: topVol.map(x => x.nome.split(' ')[0]), 
+                    datasets: [{
+                        label: 'Pacientes Atendidos',
+                        data: topVol.map(x => x.qtdPacientes),
+                        backgroundColor: '#8b5cf6', 
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { grid: {display: false} }, y: { grid: {display: false} } }
+                }
+            });
+
+            // Chart 2: Valor
+            const ctx2 = document.getElementById('topValueChart').getContext('2d');
+            if(topValueChart) topValueChart.destroy();
+
+            topValueChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: topVal.map(x => x.nome.split(' ')[0]),
+                    datasets: [{
+                        label: 'Faturamento (R$)',
+                        data: topVal.map(x => x.faturamento),
+                        backgroundColor: '#10b981', 
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { grid: {display: false} }, y: { grid: {display: false} } }
+                }
+            });
+        }
+
+        function atualizarTabela(lista) {
+            const tbody = document.getElementById('tabelaCorpo');
+            tbody.innerHTML = '';
+            document.getElementById('countBadge').innerText = `${lista.length} médicos`;
+
+            if(lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">Nenhum médico encontrado no período/unidade selecionados.</td></tr>';
+                return;
+            }
+
+            lista.forEach((item, index) => {
+                const fat = item.faturamento.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+                const ticket = item.qtdPacientes > 0 ? (item.faturamento / item.qtdPacientes) : 0;
+                const ticketFmt = ticket.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+
+                let rankHTML = `#${index + 1}`;
+                if(index === 0) rankHTML = '<span class="text-xl">🥇</span>';
+                if(index === 1) rankHTML = '<span class="text-xl">🥈</span>';
+                if(index === 2) rankHTML = '<span class="text-xl">🥉</span>';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-violet-50/50 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700 last:border-0 transition-colors">
+                        <td class="p-4 text-center font-bold text-slate-500">${rankHTML}</td>
+                        <td class="p-4 font-bold text-[#0d141b] dark:text-white truncate max-w-[250px]" title="${item.nome}">${item.nome}</td>
+                        <td class="p-4 text-center font-mono font-bold text-blue-600 bg-blue-50 dark:bg-blue-900/20 rounded-lg mx-2">${item.qtdPacientes}</td>
+                        <td class="p-4 text-center text-slate-500 text-xs">${item.totalExames}</td>
+                        <td class="p-4 text-right font-mono text-slate-600 dark:text-slate-400 text-xs">${ticketFmt}</td>
+                        <td class="p-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">${fat}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function atualizarKPIs(lista) {
+            document.getElementById('kpiTotalMedicos').innerText = lista.length;
+            const total = lista.reduce((acc, item) => acc + item.faturamento, 0);
+            document.getElementById('kpiValorTotal').innerText = total.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+        }
+
+    </script>
+</body>
+</html>

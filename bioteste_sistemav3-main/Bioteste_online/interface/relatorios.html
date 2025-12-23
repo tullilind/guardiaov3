@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Relatórios Gerenciais - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            
+            <div class="mb-12 text-center sm:text-left">
+                <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white">Relatórios Gerenciais</h1>
+                <p class="text-slate-500 mt-2 text-lg">Visualize o desempenho e as métricas do laboratório em diferentes perspectivas.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <div onclick="window.location.href='unidadeest.html'" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 rounded-bl-full -mr-8 -mt-8 group-hover:bg-purple-500/10 transition-colors"></div>
+                    <div class="relative z-10 flex flex-col h-full">
+                        <div class="h-14 w-14 bg-purple-50 dark:bg-purple-900/20 text-purple-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-sm">
+                            <span class="material-symbols-outlined text-[32px]">location_city</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-[#0d141b] dark:text-white mb-3">Atendimento por Unidade</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mb-8 flex-grow text-sm leading-relaxed">
+                            Análise detalhada do volume de pacientes, exames realizados e produtividade segmentada por cada unidade de coleta.
+                        </p>
+                        <div class="flex items-center text-purple-600 dark:text-purple-400 font-bold group-hover:gap-2 transition-all">
+                            <span>Visualizar Relatório</span>
+                            <span class="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1 ml-1">arrow_forward</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div onclick="window.location.href='conveniosest.html'" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-bl-full -mr-8 -mt-8 group-hover:bg-emerald-500/10 transition-colors"></div>
+                    <div class="relative z-10 flex flex-col h-full">
+                        <div class="h-14 w-14 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-sm">
+                            <span class="material-symbols-outlined text-[32px]">card_membership</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-[#0d141b] dark:text-white mb-3">Convênios por Unidade</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mb-8 flex-grow text-sm leading-relaxed">
+                            Ranking de convênios mais atendidos em cada posto, ticket médio estimado e representatividade de planos.
+                        </p>
+                        <div class="flex items-center text-emerald-600 dark:text-emerald-400 font-bold group-hover:gap-2 transition-all">
+                            <span>Visualizar Relatório</span>
+                            <span class="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1 ml-1">arrow_forward</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div onclick="window.location.href='demografiaest.html'" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-cyan-500/5 rounded-bl-full -mr-8 -mt-8 group-hover:bg-cyan-500/10 transition-colors"></div>
+                    <div class="relative z-10 flex flex-col h-full">
+                        <div class="h-14 w-14 bg-cyan-50 dark:bg-cyan-900/20 text-cyan-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-sm">
+                            <span class="material-symbols-outlined text-[32px]">demography</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-[#0d141b] dark:text-white mb-3">Perfil Demográfico</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mb-8 flex-grow text-sm leading-relaxed">
+                            Distribuição de pacientes por faixa etária e sexo. Essencial para entender o público-alvo e criar campanhas.
+                        </p>
+                        <div class="flex items-center text-cyan-600 dark:text-cyan-400 font-bold group-hover:gap-2 transition-all">
+                            <span>Visualizar Relatório</span>
+                            <span class="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1 ml-1">arrow_forward</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div onclick="window.location.href='operacionalest.html'" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-amber-500/5 rounded-bl-full -mr-8 -mt-8 group-hover:bg-amber-500/10 transition-colors"></div>
+                    <div class="relative z-10 flex flex-col h-full">
+                        <div class="h-14 w-14 bg-amber-50 dark:bg-amber-900/20 text-amber-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-sm">
+                            <span class="material-symbols-outlined text-[32px]">support_agent</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-[#0d141b] dark:text-white mb-3">Produtividade Operacional</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mb-8 flex-grow text-sm leading-relaxed">
+                            Análise de fluxo de atendimento por horário, dias de pico e ranking de produtividade da equipe de recepção.
+                        </p>
+                        <div class="flex items-center text-amber-600 dark:text-amber-400 font-bold group-hover:gap-2 transition-all">
+                            <span>Visualizar Relatório</span>
+                            <span class="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1 ml-1">arrow_forward</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div onclick="window.location.href='relatorio_exames.html'" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 rounded-bl-full -mr-8 -mt-8 group-hover:bg-indigo-500/10 transition-colors"></div>
+                    <div class="relative z-10 flex flex-col h-full">
+                        <div class="h-14 w-14 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-sm">
+                            <span class="material-symbols-outlined text-[32px]">receipt_long</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-[#0d141b] dark:text-white mb-3">Faturamento de Exames</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mb-8 flex-grow text-sm leading-relaxed">
+                            Consolidação financeira por atendimento, detalhamento de procedimentos e valores por paciente.
+                        </p>
+                        <div class="flex items-center text-indigo-600 dark:text-indigo-400 font-bold group-hover:gap-2 transition-all">
+                            <span>Visualizar Relatório</span>
+                            <span class="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1 ml-1">arrow_forward</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div onclick="window.location.href='relatorio_apoio.html'" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-rose-500/5 rounded-bl-full -mr-8 -mt-8 group-hover:bg-rose-500/10 transition-colors"></div>
+                    <div class="relative z-10 flex flex-col h-full">
+                        <div class="h-14 w-14 bg-rose-50 dark:bg-rose-900/20 text-rose-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-sm">
+                            <span class="material-symbols-outlined text-[32px]">science</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-[#0d141b] dark:text-white mb-3">Exames de Apoio</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mb-8 flex-grow text-sm leading-relaxed">
+                            Monitoramento de exames terceirizados (iniciados com "**"). Controle de volume enviado e custos.
+                        </p>
+                        <div class="flex items-center text-rose-600 dark:text-rose-400 font-bold group-hover:gap-2 transition-all">
+                            <span>Visualizar Relatório</span>
+                            <span class="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1 ml-1">arrow_forward</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div onclick="window.location.href='relatorio_interno.html'" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-teal-500/5 rounded-bl-full -mr-8 -mt-8 group-hover:bg-teal-500/10 transition-colors"></div>
+                    <div class="relative z-10 flex flex-col h-full">
+                        <div class="h-14 w-14 bg-teal-50 dark:bg-teal-900/20 text-teal-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-sm">
+                            <span class="material-symbols-outlined text-[32px]">biotech</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-[#0d141b] dark:text-white mb-3">Produção Interna</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mb-8 flex-grow text-sm leading-relaxed">
+                            Produtividade da área técnica. Ranking dos exames mais realizados internamente (sem "**").
+                        </p>
+                        <div class="flex items-center text-teal-600 dark:text-teal-400 font-bold group-hover:gap-2 transition-all">
+                            <span>Visualizar Relatório</span>
+                            <span class="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1 ml-1">arrow_forward</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div onclick="window.location.href='medicosest.html'" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-violet-500/5 rounded-bl-full -mr-8 -mt-8 group-hover:bg-violet-500/10 transition-colors"></div>
+                    <div class="relative z-10 flex flex-col h-full">
+                        <div class="h-14 w-14 bg-violet-50 dark:bg-violet-900/20 text-violet-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-sm">
+                            <span class="material-symbols-outlined text-[32px]">medical_services</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-[#0d141b] dark:text-white mb-3">CRM Médico</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mb-8 flex-grow text-sm leading-relaxed">
+                            Ranking de médicos prescritores. Identifique parceiros que trazem maior volume e receita.
+                        </p>
+                        <div class="flex items-center text-violet-600 dark:text-violet-400 font-bold group-hover:gap-2 transition-all">
+                            <span>Visualizar Relatório</span>
+                            <span class="material-symbols-outlined text-lg transition-transform group-hover:translate-x-1 ml-1">arrow_forward</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <script src="layout.js"></script>
+    
+</body>
+</html>

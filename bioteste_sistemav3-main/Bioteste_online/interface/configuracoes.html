@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Configurações - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            
+            <div class="mb-12 text-center sm:text-left">
+                <a href="dashboard.html" class="text-sm text-slate-500 hover:text-primary mb-2 flex items-center gap-1 font-bold w-fit transition-colors">
+                    <span class="material-symbols-outlined text-sm">arrow_back</span> Voltar ao Início
+                </a>
+                <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white">Configurações do Sistema</h1>
+                <p class="text-slate-500 mt-2 text-lg">Administração de usuários, banco de dados e segurança.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <div class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="h-12 w-12 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">person</span>
+                        </div>
+                        <span class="material-symbols-outlined text-slate-300">edit</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-2">Meus Dados</h3>
+                    <p class="text-sm text-slate-500 mb-4" id="userInfo">Carregando...</p>
+                    <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Editar Perfil</span>
+                </div>
+
+                <div onclick="abrirModalUsuarios()" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="h-12 w-12 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 rounded-xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">manage_accounts</span>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-1 rounded-full" id="badgeUsuarios">...</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-2">Gestão de Usuários</h3>
+                    <p class="text-sm text-slate-500 mb-4">Cadastre novos usuários e gerencie permissões.</p>
+                    <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Acessar Painel</span>
+                </div>
+
+                <div onclick="abrirModalClientes()" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="h-12 w-12 bg-pink-50 dark:bg-pink-900/20 text-pink-600 rounded-xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">face</span>
+                        </div>
+                        <span class="material-symbols-outlined text-slate-300">add</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-2">Base de Pacientes</h3>
+                    <p class="text-sm text-slate-500 mb-4">Consulte a lista de clientes cadastrados.</p>
+                    <span class="text-xs font-bold text-pink-600 uppercase tracking-wider">Gerenciar Clientes</span>
+                </div>
+
+                <div onclick="window.location.href='exportaestatiscas.html'" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="h-12 w-12 bg-purple-50 dark:bg-purple-900/20 text-purple-600 rounded-xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">upload_file</span>
+                        </div>
+                        <span class="material-symbols-outlined text-slate-300 group-hover:text-purple-500 transition-colors">arrow_forward</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-2">Importação de Dados</h3>
+                    <p class="text-sm text-slate-500 mb-4">Alimente o sistema com planilhas Excel.</p>
+                    <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Importar</span>
+                </div>
+
+                <div onclick="window.location.href='tratadados.html'" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="h-12 w-12 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 rounded-xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">auto_fix_high</span>
+                        </div>
+                        <span class="material-symbols-outlined text-slate-300 group-hover:text-indigo-500 transition-colors">arrow_forward</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-2">Tratamento de Dados</h3>
+                    <p class="text-sm text-slate-500 mb-4">Ferramentas de limpeza, correção e padronização da base.</p>
+                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Acessar</span>
+                </div>
+
+                <div onclick="prepararZeramento()" class="group bg-white dark:bg-surface-dark rounded-2xl shadow-sm border border-red-200 dark:border-red-900/50 p-6 hover:shadow-lg hover:border-red-500 transition-all duration-300 cursor-pointer relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-red-500/10 rounded-bl-full -mr-6 -mt-6"></div>
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="h-12 w-12 bg-red-100 dark:bg-red-900/30 text-red-600 rounded-xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">delete_forever</span>
+                        </div>
+                        <span class="material-symbols-outlined text-red-300">lock</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-red-600 dark:text-red-400 mb-2">Zerar Base de Dados</h3>
+                    <p class="text-sm text-slate-500 mb-4">Remove TODOS os registros importados.</p>
+                    <span class="text-xs font-bold text-red-600 uppercase tracking-wider flex items-center gap-1">
+                        Requer Senha Admin
+                    </span>
+                </div>
+
+                <div onclick="window.location.href='termos.html'" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="h-12 w-12 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">gavel</span>
+                        </div>
+                        <span class="material-symbols-outlined text-slate-300 group-hover:text-slate-500 transition-colors">open_in_new</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-2">Termos e Privacidade</h3>
+                    <p class="text-sm text-slate-500 mb-4">Consulte as políticas de uso e LGPD.</p>
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Ler Documentação</span>
+                </div>
+
+                <div onclick="fazerLogout()" class="group bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 hover:shadow-lg transition-all duration-300 cursor-pointer">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="h-12 w-12 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">logout</span>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-700 dark:text-slate-300 mb-2">Sair</h3>
+                    <p class="text-sm text-slate-500 mb-4">Encerrar sessão.</p>
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Logout</span>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <div id="modalSeguranca" class="fixed inset-0 z-[100] hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-surface-dark rounded-xl shadow-2xl w-full max-w-md overflow-hidden border-2 p-6 text-center transition-all" id="modalSecBorder">
+            <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" id="modalSecIconBg">
+                <span class="material-symbols-outlined text-3xl" id="modalSecIcon">lock</span>
+            </div>
+            <h3 class="text-2xl font-extrabold mb-2" id="modalSecTitle">Segurança</h3>
+            <p class="text-slate-600 dark:text-slate-300 text-sm mb-6" id="modalSecDesc">
+                Confirme suas credenciais de Administrador.
+            </p>
+            
+            <form id="formSeguranca" class="flex flex-col gap-3 text-left">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase">Usuário Admin</label>
+                    <input type="text" id="sec_user" class="w-full rounded border-slate-300 text-sm" required placeholder="Ex: admin">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase">Senha</label>
+                    <input type="password" id="sec_pass" class="w-full rounded border-slate-300 text-sm" required placeholder="••••••">
+                </div>
+                
+                <div class="flex gap-3 mt-4">
+                    <button type="button" onclick="document.getElementById('modalSeguranca').classList.add('hidden')" class="flex-1 px-4 py-2 border border-slate-300 rounded text-slate-600 font-bold hover:bg-slate-50">Cancelar</button>
+                    <button type="submit" id="btnConfirmarSec" class="flex-1 px-4 py-2 text-white rounded font-bold shadow-lg">CONFIRMAR</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalUsuarios" class="fixed inset-0 z-50 hidden bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-surface-dark rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800">
+                <h3 class="text-xl font-bold text-[#0d141b] dark:text-white">Gestão de Usuários</h3>
+                <button onclick="document.getElementById('modalUsuarios').classList.add('hidden')" class="text-slate-400 hover:text-red-500"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="p-6 overflow-y-auto">
+                <form id="formUsuario" class="bg-slate-50 dark:bg-slate-900 p-4 rounded-lg mb-6 border border-slate-200 dark:border-slate-700">
+                    <h4 class="font-bold text-sm mb-3 text-emerald-600 uppercase flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">person_add</span> Novo Usuário
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input type="text" id="u_nome" placeholder="Nome Completo" class="rounded border-slate-300 text-sm" required>
+                        <input type="text" id="u_user" placeholder="Usuário (Login)" class="rounded border-slate-300 text-sm" required>
+                        <input type="password" id="u_pass" placeholder="Senha (min 6)" class="rounded border-slate-300 text-sm" required>
+                        <input type="email" id="u_email" placeholder="E-mail" class="rounded border-slate-300 text-sm">
+                        <input type="text" id="u_cel" placeholder="Celular" class="rounded border-slate-300 text-sm">
+                        <input type="text" id="u_unidade" placeholder="Unidade" class="rounded border-slate-300 text-sm">
+                        <select id="u_acesso" class="rounded border-slate-300 text-sm">
+                            <option value="0">Acesso Comum</option>
+                            <option value="1">Administrador</option>
+                        </select>
+                        <button type="submit" class="md:col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded py-2 text-sm shadow transition-colors">Cadastrar Usuário</button>
+                    </div>
+                </form>
+                <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                    <thead class="bg-slate-100 dark:bg-slate-800 text-xs font-bold uppercase">
+                        <tr><th class="p-3">Nome</th><th class="p-3">Usuário</th><th class="p-3">Unidade</th><th class="p-3">Perfil</th></tr>
+                    </thead>
+                    <tbody id="listaUsuariosBody" class="divide-y divide-slate-100 dark:divide-slate-700"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalClientes" class="fixed inset-0 z-50 hidden bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-surface-dark rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800">
+                <h3 class="text-xl font-bold text-[#0d141b] dark:text-white">Base de Pacientes</h3>
+                <button onclick="document.getElementById('modalClientes').classList.add('hidden')" class="text-slate-400 hover:text-red-500"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="p-6 overflow-y-auto">
+                <form id="formCliente" class="bg-slate-50 dark:bg-slate-900 p-4 rounded-lg mb-6 border border-slate-200 dark:border-slate-700">
+                    <h4 class="font-bold text-sm mb-3 text-pink-600 uppercase">Novo Paciente</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input type="text" id="c_nome" placeholder="Nome Completo" class="rounded border-slate-300 text-sm md:col-span-2" required>
+                        <input type="text" id="c_cpf" placeholder="CPF" class="rounded border-slate-300 text-sm" required>
+                        <input type="date" id="c_nasc" class="rounded border-slate-300 text-sm">
+                        <input type="text" id="c_cel" placeholder="Celular" class="rounded border-slate-300 text-sm">
+                        <input type="email" id="c_email" placeholder="E-mail" class="rounded border-slate-300 text-sm">
+                        <select id="c_sexo" class="rounded border-slate-300 text-sm">
+                            <option value="">Sexo</option><option value="M">Masculino</option><option value="F">Feminino</option>
+                        </select>
+                        <button type="submit" class="md:col-span-2 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded py-2 text-sm shadow">Cadastrar Paciente</button>
+                    </div>
+                </form>
+                <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                    <thead class="bg-slate-100 dark:bg-slate-800 text-xs font-bold uppercase">
+                        <tr><th class="p-3">Nome</th><th class="p-3">CPF</th><th class="p-3">Celular</th></tr>
+                    </thead>
+                    <tbody id="listaClientesBody" class="divide-y divide-slate-100 dark:divide-slate-700"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-footer"></div>
+    <script src="layout.js"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        // --- ESTADO GLOBAL (Para saber qual ação o modal deve executar) ---
+        let acaoPendente = null; 
+        let dadosPendentes = null;
+
+        function getToken() {
+            const userStr = localStorage.getItem('bioteste_user');
+            if (!userStr) return null;
+            try { return JSON.parse(userStr).token; } catch(e) { return null; }
+        }
+
+        // ================= PREPARAÇÃO DO MODAL DE SEGURANÇA =================
+        
+        window.prepararZeramento = function() {
+            acaoPendente = 'ZERAR';
+            
+            document.getElementById('modalSecBorder').className = "bg-white dark:bg-surface-dark rounded-xl shadow-2xl w-full max-w-md overflow-hidden border-2 border-red-500 p-6 text-center transition-all";
+            document.getElementById('modalSecIconBg').className = "w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4";
+            document.getElementById('modalSecIcon').innerText = "delete_forever";
+            document.getElementById('modalSecTitle').innerText = "Zerar Base de Dados";
+            document.getElementById('modalSecTitle').className = "text-2xl font-extrabold mb-2 text-red-600";
+            document.getElementById('modalSecDesc').innerHTML = "Esta ação é irreversível. Todos os dados importados serão apagados.<br><br>Confirme suas credenciais de <strong>Administrador</strong>:";
+            document.getElementById('btnConfirmarSec').innerText = "AUTORIZAR DELEÇÃO";
+            document.getElementById('btnConfirmarSec').className = "flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-bold shadow-lg";
+
+            document.getElementById('modalSeguranca').classList.remove('hidden');
+        }
+
+        window.prepararCriacaoUsuario = function(dados) {
+            acaoPendente = 'CRIAR_USER';
+            dadosPendentes = dados;
+
+            document.getElementById('modalSecBorder').className = "bg-white dark:bg-surface-dark rounded-xl shadow-2xl w-full max-w-md overflow-hidden border-2 border-emerald-500 p-6 text-center transition-all";
+            document.getElementById('modalSecIconBg').className = "w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4";
+            document.getElementById('modalSecIcon').innerText = "admin_panel_settings";
+            document.getElementById('modalSecTitle').innerText = "Autorização Requerida";
+            document.getElementById('modalSecTitle').className = "text-2xl font-extrabold mb-2 text-emerald-600";
+            document.getElementById('modalSecDesc').innerHTML = "Para criar um novo usuário no sistema, confirme suas credenciais de <strong>Administrador</strong>:";
+            document.getElementById('btnConfirmarSec').innerText = "CONFIRMAR CRIAÇÃO";
+            document.getElementById('btnConfirmarSec').className = "flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold shadow-lg";
+
+            document.getElementById('modalUsuarios').classList.add('hidden'); 
+            document.getElementById('modalSeguranca').classList.remove('hidden'); 
+        }
+
+        // ================= SUBMISSÃO DO MODAL DE SEGURANÇA =================
+        document.getElementById('formSeguranca').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const usuario = document.getElementById('sec_user').value;
+            const senha = document.getElementById('sec_pass').value;
+            const btn = document.getElementById('btnConfirmarSec');
+            
+            btn.innerText = "Verificando...";
+            btn.disabled = true;
+
+            try {
+                // 1. Re-autenticação para pegar TOKEN NOVO e validar ADMIN
+                const resLogin = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ usuario, senha })
+                });
+                const jsonLogin = await resLogin.json();
+
+                if (!jsonLogin.success) throw new Error("Credenciais inválidas.");
+                if (jsonLogin.data.acesso_adm !== 1) throw new Error("Este usuário não é Administrador.");
+
+                const tokenAdmin = jsonLogin.data.token;
+
+                // 2. Executa a ação pendente
+                if (acaoPendente === 'ZERAR') {
+                    const resDel = await fetch(`${API_URL}/amostras`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${tokenAdmin}`, 'Content-Type': 'application/json' }
+                    });
+                    const jsonDel = await resDel.json();
+                    if(jsonDel.success) alert(jsonDel.message);
+                    else throw new Error(jsonDel.message);
+
+                } else if (acaoPendente === 'CRIAR_USER') {
+                    const resCreate = await fetch(`${API_URL}/usuarios`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${tokenAdmin}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify(dadosPendentes)
+                    });
+                    const jsonCreate = await resCreate.json();
+                    if(jsonCreate.success) {
+                        alert("Usuário criado com sucesso!");
+                        listarUsuarios(); 
+                    } else {
+                        throw new Error(jsonCreate.message);
+                    }
+                }
+
+                // Sucesso: Limpa tudo
+                document.getElementById('modalSeguranca').classList.add('hidden');
+                document.getElementById('formSeguranca').reset();
+                if(acaoPendente === 'CRIAR_USER') document.getElementById('modalUsuarios').classList.remove('hidden'); 
+
+            } catch (error) {
+                alert("ERRO: " + error.message);
+            } finally {
+                btn.innerText = "CONFIRMAR";
+                btn.disabled = false;
+            }
+        });
+
+        // ================= GESTÃO DE USUÁRIOS =================
+        window.abrirModalUsuarios = function() {
+            document.getElementById('modalUsuarios').classList.remove('hidden');
+            listarUsuarios();
+        }
+
+        async function listarUsuarios() {
+            const token = getToken();
+            const tbody = document.getElementById('listaUsuariosBody');
+            try {
+                const res = await fetch(`${API_URL}/usuarios`, { headers: { 'Authorization': `Bearer ${token}` } });
+                const json = await res.json();
+                if(json.success) {
+                    tbody.innerHTML = '';
+                    json.data.forEach(u => {
+                        const role = u.acesso_adm === 1 ? '<span class="text-blue-600 font-bold">Admin</span>' : 'Usuário';
+                        tbody.innerHTML += `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800"><td class="p-3 font-bold">${u.nome}</td><td class="p-3 font-mono text-xs">${u.usuario}</td><td class="p-3 text-xs">${u.unidade || '-'}</td><td class="p-3 text-xs">${role}</td></tr>`;
+                    });
+                    document.getElementById('badgeUsuarios').innerText = json.data.length + ' Ativos';
+                }
+            } catch(e) {}
+        }
+
+        document.getElementById('formUsuario').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const dados = {
+                nome: document.getElementById('u_nome').value,
+                usuario: document.getElementById('u_user').value,
+                senha: document.getElementById('u_pass').value,
+                email: document.getElementById('u_email').value,
+                celular: document.getElementById('u_cel').value,
+                unidade: document.getElementById('u_unidade').value,
+                acesso_adm: document.getElementById('u_acesso').value,
+                fun: "Sistema"
+            };
+            prepararCriacaoUsuario(dados);
+        });
+
+        // ================= CLIENTES =================
+        window.abrirModalClientes = function() {
+            document.getElementById('modalClientes').classList.remove('hidden');
+            listarClientes();
+        }
+        async function listarClientes() {
+            const tbody = document.getElementById('listaClientesBody');
+            try {
+                const res = await fetch(`${API_URL}/clientes?limit=20`);
+                const json = await res.json();
+                if(json.success) {
+                    tbody.innerHTML = '';
+                    json.data.forEach(c => {
+                        tbody.innerHTML += `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800"><td class="p-3 font-bold">${c.nome}</td><td class="p-3 font-mono text-xs">${c.cpf}</td><td class="p-3 text-xs">${c.celular || '-'}</td></tr>`;
+                    });
+                }
+            } catch(e) {}
+        }
+        document.getElementById('formCliente').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const dados = {
+                nome: document.getElementById('c_nome').value,
+                cpf: document.getElementById('c_cpf').value,
+                celular: document.getElementById('c_cel').value,
+                email: document.getElementById('c_email').value,
+                sexo: document.getElementById('c_sexo').value,
+                data_nascimento: document.getElementById('c_nasc').value
+            };
+            try {
+                const res = await fetch(`${API_URL}/clientes`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(dados)
+                });
+                const json = await res.json();
+                if(json.success) { alert('Paciente cadastrado!'); listarClientes(); }
+                else { alert(json.message); }
+            } catch(e) { alert('Erro.'); }
+        });
+
+        window.fazerLogout = function() {
+            if(confirm("Deseja sair?")) {
+                localStorage.removeItem('bioteste_user');
+                window.location.href = 'index.html'; 
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userStr = localStorage.getItem('bioteste_user');
+            if (userStr) {
+                const user = JSON.parse(userStr);
+                document.getElementById('userInfo').innerHTML = `Logado como <strong>${user.nome}</strong>`;
+            }
+        });
+    </script>
+</body>
+</html>

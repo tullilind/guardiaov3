@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Importar Dados - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-10 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            
+            <div class="mb-8">
+                <a href="index.html" class="text-sm text-slate-500 hover:text-primary mb-2 flex items-center gap-1 font-bold">
+                    <span class="material-symbols-outlined text-sm">arrow_back</span> Voltar ao Dashboard
+                </a>
+                <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white">Importação de Dados</h1>
+                <p class="text-slate-500 mt-1">Carregue arquivos Excel para alimentar a base estatística do sistema.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-6">
+                        <form id="uploadForm" class="space-y-6">
+                            
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Tipo de Dados</label>
+                                <select id="tipoDados" onchange="atualizarRequisitos()" class="w-full rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-primary focus:border-primary">
+                                    <option value="amostra">Amostras (Completo)</option>
+                                    <option value="clientes">Cadastro de Clientes (Simples)</option>
+                                    <option value="atendimentos">Histórico Atendimentos (Simples)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Arquivo Excel (.xlsx, .xls)</label>
+                                <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-8 text-center hover:border-primary hover:bg-primary/5 transition-all cursor-pointer relative">
+                                    <input type="file" id="arquivoInput" accept=".xlsx, .xls" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" required>
+                                    
+                                    <div class="flex flex-col items-center pointer-events-none">
+                                        <span class="material-symbols-outlined text-4xl text-slate-400 mb-3">cloud_upload</span>
+                                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300" id="fileNameDisplay">
+                                            Arraste o arquivo aqui ou clique para selecionar
+                                        </p>
+                                        <p class="text-xs text-slate-400 mt-1">Máximo 50MB</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btnEnviar" class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3 px-4 rounded-lg shadow-md flex items-center justify-center gap-2 transition-all">
+                                <span class="material-symbols-outlined">upload_file</span>
+                                <span>Iniciar Importação</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="resultadoArea" class="hidden space-y-4 animate-fade-in">
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-100 dark:border-green-800 text-center">
+                                <span class="block text-xs font-bold text-green-600 uppercase">Sucesso</span>
+                                <span id="resImportados" class="text-2xl font-extrabold text-green-700 dark:text-green-400">0</span>
+                            </div>
+                            <div class="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-100 dark:border-yellow-800 text-center">
+                                <span class="block text-xs font-bold text-yellow-600 uppercase">Total</span>
+                                <span id="resTotal" class="text-2xl font-extrabold text-yellow-700 dark:text-yellow-400">0</span>
+                            </div>
+                            <div id="cardErro" class="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg border border-red-100 dark:border-red-800 text-center">
+                                <span class="block text-xs font-bold text-red-600 uppercase">Erros</span>
+                                <span id="resErros" class="text-2xl font-extrabold text-red-700 dark:text-red-400">0</span>
+                            </div>
+                        </div>
+
+                        <div id="listaErrosContainer" class="hidden bg-white dark:bg-surface-dark rounded-lg border border-red-200 dark:border-red-900/50 overflow-hidden">
+                            <div class="bg-red-50 dark:bg-red-900/30 px-4 py-2 border-b border-red-100 dark:border-red-900/50 font-bold text-red-700 dark:text-red-400 text-sm flex items-center gap-2">
+                                <span class="material-symbols-outlined text-sm">warning</span>
+                                Relatório de Falhas
+                            </div>
+                            <ul id="listaErros" class="max-h-48 overflow-y-auto p-2 space-y-1 text-xs text-red-600 dark:text-red-300"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1">
+                    <div class="bg-blue-50 dark:bg-blue-900/10 rounded-xl p-6 border border-blue-100 dark:border-blue-800 sticky top-24">
+                        <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined">help</span>
+                            Instruções
+                        </h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                            O arquivo Excel deve conter a primeira linha com os cabeçalhos exatos abaixo:
+                        </p>
+                        <div id="requisitosLista" class="text-xs space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white">Histórico de Importações</h3>
+                    <button id="btnRecarregarLogs" class="text-primary hover:bg-primary/10 p-2 rounded-full transition-colors" title="Recarregar">
+                        <span class="material-symbols-outlined">refresh</span>
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                        <thead class="bg-slate-50 dark:bg-slate-800 text-xs uppercase font-bold text-slate-500">
+                            <tr>
+                                <th class="p-4">Data</th>
+                                <th class="p-4">Arquivo</th>
+                                <th class="p-4">Tipo</th>
+                                <th class="p-4 text-center">Registros</th>
+                                <th class="p-4 text-center">Status</th>
+                                <th class="p-4 text-right">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaLogsBody" class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <tr><td colspan="6" class="p-8 text-center text-slate-400">Carregando logs...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <div id="customModal" class="relative z-[60] hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div id="modalBackdrop" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity duration-300 ease-out opacity-0"></div>
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                <div id="modalPanel" class="relative transform overflow-hidden rounded-2xl bg-white dark:bg-[#1a2632] text-left shadow-2xl transition-all duration-300 ease-out opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95 sm:w-full sm:max-w-sm border border-slate-100 dark:border-slate-700">
+                    <div class="px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div id="modalIconBg" class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-green-100 sm:mx-0 sm:h-10 sm:w-10">
+                                <span id="modalIcon" class="material-symbols-outlined text-green-600">check</span>
+                            </div>
+                            <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left w-full">
+                                <h3 class="text-lg font-bold leading-6 text-gray-900 dark:text-white" id="modalTitle">Título</h3>
+                                <div class="mt-2">
+                                    <p class="text-sm text-slate-500 dark:text-slate-300" id="modalMessage">Mensagem...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-slate-800/50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                        <button type="button" onclick="fecharModal()" id="modalBtn" class="inline-flex w-full justify-center rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 sm:ml-3 sm:w-auto transition-transform hover:scale-105">
+                            OK
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="layout.js" onerror="console.warn('Layout.js não encontrado - rodando sem header/footer dinâmicos')"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        // --- LÓGICA DO MODAL (LOCAL) ---
+        const modal = document.getElementById('customModal');
+        const backdrop = document.getElementById('modalBackdrop');
+        const panel = document.getElementById('modalPanel');
+        const titleEl = document.getElementById('modalTitle');
+        const msgEl = document.getElementById('modalMessage');
+        const iconBg = document.getElementById('modalIconBg');
+        const icon = document.getElementById('modalIcon');
+        const btn = document.getElementById('modalBtn');
+
+        // Torna global para ser usado no onclick do HTML
+        window.fecharModal = function() {
+            backdrop.classList.add('opacity-0');
+            panel.classList.remove('opacity-100', 'translate-y-0', 'sm:scale-100');
+            panel.classList.add('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        function abrirModal(titulo, mensagem, tipo = 'success') {
+            console.log(`🔔 Modal acionado: [${tipo}] ${titulo} - ${mensagem}`); // Log do Modal
+
+            if (tipo === 'success') {
+                iconBg.className = 'mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30 sm:mx-0 sm:h-10 sm:w-10';
+                icon.className = 'material-symbols-outlined text-green-600 dark:text-green-400';
+                icon.innerText = 'check_circle';
+                btn.className = 'inline-flex w-full justify-center rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-green-500 sm:ml-3 sm:w-auto transition-transform hover:scale-105';
+            } else {
+                iconBg.className = 'mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30 sm:mx-0 sm:h-10 sm:w-10';
+                icon.className = 'material-symbols-outlined text-red-600 dark:text-red-400';
+                icon.innerText = 'error';
+                btn.className = 'inline-flex w-full justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-red-500 sm:ml-3 sm:w-auto transition-transform hover:scale-105';
+            }
+            titleEl.innerText = titulo;
+            msgEl.innerHTML = mensagem;
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+                panel.classList.add('opacity-100', 'translate-y-0', 'sm:scale-100');
+            }, 10);
+        }
+
+        // --- LÓGICA DA PÁGINA ---
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('arquivoInput');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const form = document.getElementById('uploadForm');
+        const btnEnviar = document.getElementById('btnEnviar');
+        const tipoSelect = document.getElementById('tipoDados');
+        const tabelaLogsBody = document.getElementById('tabelaLogsBody');
+        const btnRecarregarLogs = document.getElementById('btnRecarregarLogs');
+
+        const CAMPOS = {
+            amostra: ['Requerimento', 'Nome', 'CPF', 'DataCadastro', 'CodPaciente', 'Sexo', 'DataNasc', 'RG', 'PColeta', 'Setor'],
+            clientes: ['Nome (Obrigatório)', 'CPF (11 dígitos)', 'Data Nascimento', 'Celular', 'Email', 'Sexo', 'CEP'],
+            atendimentos: ['Requerimento (Obrigatório)', 'Nome Paciente', 'CPF', 'Data Nascimento', 'Sexo', 'Telefone', 'Email', 'Convenio', 'Setor']
+        };
+
+        // Torna global para o onchange do HTML
+        window.atualizarRequisitos = function() {
+            const tipo = tipoSelect.value;
+            const lista = document.getElementById('requisitosLista');
+            lista.innerHTML = ''; 
+            CAMPOS[tipo].slice(0, 8).forEach(campo => {
+                const item = document.createElement('div');
+                item.className = "flex items-center gap-2 text-slate-700 dark:text-slate-300 bg-white dark:bg-surface-dark p-2 rounded border border-blue-100 dark:border-blue-800/50";
+                item.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> ${campo}`;
+                lista.appendChild(item);
+            });
+            if(CAMPOS[tipo].length > 8) {
+                const more = document.createElement('div');
+                more.className = "text-xs text-slate-400 italic pl-4";
+                more.innerText = `+ ${CAMPOS[tipo].length - 8} outros campos...`;
+                lista.appendChild(more);
+            }
+        }
+        atualizarRequisitos();
+
+        // Drag & Drop visual
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                console.log("📂 Arquivo selecionado:", fileInput.files[0].name, `(${Math.round(fileInput.files[0].size/1024)} KB)`);
+                fileNameDisplay.innerText = fileInput.files[0].name;
+                dropZone.classList.add('border-primary', 'bg-primary/5');
+            }
+        });
+
+        // Envio do Formulário
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Inicia log agrupado
+            console.group("🚀 Iniciando Envio de Arquivo");
+
+            if (!fileInput.files[0]) {
+                console.warn("⚠️ Nenhum arquivo selecionado.");
+                console.groupEnd();
+                abrirModal('Atenção', 'Selecione um arquivo primeiro.', 'error');
+                return;
+            }
+
+            const textoOriginal = btnEnviar.innerHTML;
+            btnEnviar.disabled = true;
+            btnEnviar.innerHTML = `<span class="material-symbols-outlined animate-spin">refresh</span> Processando...`;
+            document.getElementById('resultadoArea').classList.add('hidden');
+
+            const tipo = tipoSelect.value;
+            const formData = new FormData();
+            formData.append('arquivo', fileInput.files[0]);
+            
+            let endpoint = '/importar/excel';
+            if (tipo === 'amostra') {
+                endpoint = '/importar/amostra';
+            } else {
+                formData.append('tipo', tipo);
+            }
+
+            const urlCompleta = `${API_URL}${endpoint}`;
+            
+            console.log("🔗 URL:", urlCompleta);
+            console.log("📝 Tipo de Dados:", tipo);
+            console.log("📂 Arquivo:", fileInput.files[0].name);
+
+            try {
+                const response = await fetch(urlCompleta, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                console.log(`📡 Status HTTP: ${response.status} (${response.statusText})`);
+
+                const result = await response.json();
+                console.log("📦 Resposta JSON do Servidor:", result);
+
+                if (response.ok && result.success) {
+                    abrirModal('Sucesso', result.message, 'success');
+                    mostrarResultados(result.data);
+                    carregarLogs(); // Atualiza tabela
+                    fileInput.value = ''; // Limpa input
+                    fileNameDisplay.innerText = "Arraste o arquivo aqui ou clique para selecionar";
+                    dropZone.classList.remove('border-primary', 'bg-primary/5');
+                } else {
+                    console.error("❌ Erro retornado pela API:", result);
+                    abrirModal('Erro', result.message || 'Falha na importação.', 'error');
+                }
+
+            } catch (error) {
+                console.error("❌ ERRO DE CONEXÃO/REDE:", error);
+                abrirModal('Erro Crítico', 'Falha ao conectar com o servidor. Verifique o console.', 'error');
+            } finally {
+                btnEnviar.disabled = false;
+                btnEnviar.innerHTML = textoOriginal;
+                console.groupEnd(); // Fecha o grupo de logs
+            }
+        });
+
+        function mostrarResultados(data) {
+            console.log("📊 Renderizando resultados na tela:", data);
+            const area = document.getElementById('resultadoArea');
+            area.classList.remove('hidden');
+
+            document.getElementById('resImportados').innerText = data.importados || 0;
+            document.getElementById('resTotal').innerText = data.total || 0;
+            
+            const errosCount = data.erros || 0;
+            document.getElementById('resErros').innerText = errosCount;
+            
+            const containerErros = document.getElementById('listaErrosContainer');
+            const listaUl = document.getElementById('listaErros');
+            listaUl.innerHTML = '';
+
+            if (errosCount > 0 && data.detalhes) {
+                containerErros.classList.remove('hidden');
+                let detalhes = data.detalhes;
+                if (typeof detalhes === 'string') {
+                    try { detalhes = JSON.parse(detalhes); } catch(e){ detalhes = [detalhes]; }
+                }
+                
+                console.table(detalhes); // Mostra erros em tabela no console
+
+                detalhes.forEach(msg => {
+                    const li = document.createElement('li');
+                    li.innerText = msg;
+                    li.className = "border-b border-red-50 dark:border-red-900/30 pb-1 last:border-0";
+                    listaUl.appendChild(li);
+                });
+            } else {
+                containerErros.classList.add('hidden');
+            }
+        }
+
+        // Função para carregar logs da API
+        async function carregarLogs() {
+            console.group("📜 Buscando Histórico de Importações");
+            const urlLogs = `${API_URL}/importar/logs`;
+            console.log("🔗 URL:", urlLogs);
+
+            // Feedback visual rápido
+            const iconBtn = btnRecarregarLogs.querySelector('span');
+            iconBtn.classList.add('animate-spin');
+
+            try {
+                const res = await fetch(urlLogs);
+                console.log(`📡 Status: ${res.status}`);
+                
+                const json = await res.json();
+                console.log("📦 Dados Recebidos:", json);
+
+                if (json.success) {
+                    renderizarLogs(json.data);
+                } else {
+                    console.warn("⚠️ API retornou success: false");
+                }
+            } catch (e) {
+                console.error("❌ Erro ao buscar logs:", e);
+                tabelaLogsBody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-red-500">Erro ao carregar histórico. Verifique o console.</td></tr>`;
+            } finally {
+                iconBtn.classList.remove('animate-spin');
+                console.groupEnd();
+            }
+        }
+
+        function renderizarLogs(logs) {
+            if (!logs || logs.length === 0) {
+                tabelaLogsBody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">Nenhum histórico disponível.</td></tr>`;
+                return;
+            }
+            
+            // Mapeia os dados para HTML
+            tabelaLogsBody.innerHTML = logs.map(log => {
+                const dataFormatada = new Date(log.created_at).toLocaleString('pt-BR');
+                const statusBadge = (log.erros > 0) 
+                    ? `<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold">Com Erros (${log.erros})</span>`
+                    : `<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-bold">Sucesso</span>`;
+
+                // Escapar aspas para evitar quebra no HTML do onclick
+                const detalhesSafe = (log.detalhes || "").replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-50 dark:border-slate-800 last:border-0">
+                        <td class="p-4 font-mono text-xs text-slate-500">${dataFormatada}</td>
+                        <td class="p-4 font-bold text-primary truncate max-w-[150px]" title="${log.arquivo_nome}">${log.arquivo_nome}</td>
+                        <td class="p-4 text-xs font-medium uppercase tracking-wide text-slate-600 dark:text-slate-400">${log.tipo_dados}</td>
+                        <td class="p-4 text-center font-bold text-[#0d141b] dark:text-white">${log.importados} <span class="text-slate-400 font-normal">/ ${log.total_linhas}</span></td>
+                        <td class="p-4 text-center">${statusBadge}</td>
+                        <td class="p-4 text-right">
+                            <button onclick="alert('Detalhes: ' + '${detalhesSafe}')" class="text-slate-400 hover:text-primary transition-colors" title="Ver Detalhes">
+                                <span class="material-symbols-outlined">info</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Event Listeners Iniciais
+        btnRecarregarLogs.addEventListener('click', carregarLogs);
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("🏁 Página carregada. Iniciando busca de logs...");
+            carregarLogs();
+        });
+    </script>
+</body>
+</html>

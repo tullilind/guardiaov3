@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Consulta TESTE2 - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            
+            <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <a href="exportar.html" class="text-sm text-slate-500 hover:text-primary mb-2 flex items-center gap-1 font-bold w-fit transition-colors">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span> Voltar
+                    </a>
+                    <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white">Consulta de Dados Importados</h1>
+                    <p class="text-slate-500 mt-1">Visualização dos registros da tabela TESTE2.</p>
+                </div>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 mb-6">
+                <form id="searchForm" class="flex gap-4">
+                    <div class="relative flex-grow">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="material-symbols-outlined text-slate-400">search</span>
+                        </div>
+                        <input type="text" id="searchInput" class="block w-full pl-10 pr-3 py-3 border border-slate-300 dark:border-slate-600 rounded-lg leading-5 bg-white dark:bg-slate-800 placeholder-slate-500 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm" placeholder="Buscar por Nome, Código, Exame ou Departamento...">
+                    </div>
+                    <button type="submit" class="bg-primary hover:bg-primary-dark text-white font-bold py-2 px-6 rounded-lg shadow-md transition-colors flex items-center gap-2">
+                        Buscar
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col overflow-hidden min-h-[500px]">
+                
+                <div class="overflow-x-auto flex-grow">
+                    <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                        <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase sticky top-0 border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="p-4 whitespace-nowrap">ID</th>
+                                <th class="p-4 whitespace-nowrap">Requerimento</th>
+                                <th class="p-4 whitespace-nowrap">Paciente</th>
+                                <th class="p-4 whitespace-nowrap">CPF</th>
+                                <th class="p-4 whitespace-nowrap">Data Entrada</th>
+                                <th class="p-4 whitespace-nowrap">Convênio</th>
+                                <th class="p-4 whitespace-nowrap">Unidade</th>
+                                <th class="p-4 whitespace-nowrap text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaCorpo" class="divide-y divide-slate-100 dark:divide-slate-700">
+                            </tbody>
+                    </table>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700 p-4 flex justify-between items-center">
+                    <span class="text-xs text-slate-500" id="pageInfo">Carregando...</span>
+                    <div class="flex gap-2">
+                        <button id="btnPrev" onclick="mudarPagina(-1)" class="px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 text-xs font-bold flex items-center gap-1">
+                            <span class="material-symbols-outlined text-sm">chevron_left</span> Anterior
+                        </button>
+                        <button id="btnNext" onclick="mudarPagina(1)" class="px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 text-xs font-bold flex items-center gap-1">
+                            Próximo <span class="material-symbols-outlined text-sm">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-slate-900 rounded-xl p-6 border border-slate-700 overflow-hidden shadow-xl">
+                <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                    <h3 class="text-sm font-bold text-green-400 font-mono flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">terminal</span>
+                        RESPOSTA DA API (JSON RAW)
+                    </h3>
+                    <span class="text-xs text-slate-400 font-mono">GET /teste2</span>
+                </div>
+                <pre id="debugOutput" class="text-xs text-green-300 font-mono h-64 overflow-y-auto whitespace-pre-wrap select-text">Aguardando dados...</pre>
+            </div>
+            </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <script src="layout.js"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        // Variáveis de Estado
+        let currentPage = 0;
+        const limit = 100;
+        let currentSearch = '';
+
+        // Elementos do DOM
+        const tabela = document.getElementById('tabelaCorpo');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const pageInfo = document.getElementById('pageInfo');
+        const debugBox = document.getElementById('debugOutput');
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            carregarDados();
+        });
+
+        // Evento de Busca
+        document.getElementById('searchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            currentSearch = document.getElementById('searchInput').value;
+            currentPage = 0; // Volta para a primeira página
+            carregarDados();
+        });
+
+        // Controle de Paginação Global
+        window.mudarPagina = function(direcao) {
+            currentPage += direcao;
+            if(currentPage < 0) currentPage = 0;
+            carregarDados();
+        }
+
+        // Função Principal de Carga
+        async function carregarDados() {
+            // Mostra Loading na tabela
+            tabela.innerHTML = `<tr><td colspan="8" class="p-12 text-center"><span class="material-symbols-outlined animate-spin text-3xl text-primary">sync</span><p class="text-sm mt-2">Buscando registros...</p></td></tr>`;
+            
+            const offset = currentPage * limit;
+            
+            // Monta a URL da API
+            let url = `${API_URL}/teste2?limit=${limit}&offset=${offset}`;
+            if (currentSearch) {
+                url += `&busca=${encodeURIComponent(currentSearch)}`;
+            }
+
+            try {
+                const res = await fetch(url);
+                const json = await res.json();
+
+                // >>> EXIBIR JSON NO DEBUG <<<
+                debugBox.innerText = JSON.stringify(json, null, 2);
+
+                if (json.success) {
+                    renderizarTabela(json.data);
+                    atualizarControles(json.data.length);
+                } else {
+                    tabela.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-500 font-bold">Erro: ${json.message}</td></tr>`;
+                }
+
+            } catch (error) {
+                console.error("Erro ao buscar dados:", error);
+                debugBox.innerText = `ERRO DE CONEXÃO:\n${error.message}\n\nVerifique o console do navegador (F12).`;
+                tabela.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-500 font-bold">Falha na conexão com a API.</td></tr>`;
+            }
+        }
+
+        // Renderiza as linhas da tabela
+        function renderizarTabela(dados) {
+            tabela.innerHTML = '';
+
+            if (dados.length === 0) {
+                tabela.innerHTML = `<tr><td colspan="8" class="p-12 text-center text-slate-400">Nenhum registro encontrado.</td></tr>`;
+                return;
+            }
+
+            dados.forEach(item => {
+                // Tratamento de Data (Excel Serial ou Texto)
+                let dataFormatada = "-";
+                // Tenta usar OH_DataEntr, se não tiver usa data_cadastro
+                const dataRaw = item.OH_DataEntr || item.data_cadastro;
+                const dataObj = normalizarData(dataRaw);
+                
+                if (dataObj) {
+                    dataFormatada = dataObj.toLocaleDateString('pt-BR') + ' ' + dataObj.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+                }
+
+                // Mapeia os campos baseado no seu JSON
+                const nome = item.nome || item.PA_Nome || 'Sem Nome';
+                const req = item.requerimento || item.OH_Codi || '-';
+                const conv = item.convenio || item.TI_CodiConv || '-';
+                const unidade = item.pcoleta || item.Departamento || '-';
+                const cpf = item.cpf || '-';
+
+                const row = `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-50 dark:border-slate-800 last:border-0">
+                        <td class="p-4 font-mono text-xs text-slate-400">#${item.id}</td>
+                        <td class="p-4 font-bold text-primary font-mono text-sm">${req}</td>
+                        <td class="p-4 font-bold text-[#0d141b] dark:text-white truncate max-w-[250px]" title="${nome}">${nome}</td>
+                        <td class="p-4 font-mono text-xs text-slate-500">${cpf}</td>
+                        <td class="p-4 text-xs font-medium">${dataFormatada}</td>
+                        <td class="p-4 text-xs text-slate-600 dark:text-slate-400 truncate max-w-[150px]" title="${conv}">${conv}</td>
+                        <td class="p-4">
+                            <span class="inline-flex items-center px-2 py-1 rounded bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-[10px] font-bold uppercase tracking-wide">
+                                ${unidade}
+                            </span>
+                        </td>
+                        <td class="p-4 text-right">
+                            <button onclick="alert('Detalhes Completos:\\n\\nPaciente: ${nome}\\nConvênio: ${conv}\\nEndereço: ${item.endereco || 'N/A'}')" class="text-slate-400 hover:text-primary transition-colors p-1">
+                                <span class="material-symbols-outlined text-lg">visibility</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tabela.innerHTML += row;
+            });
+        }
+
+        // Função Robusta para Converter Datas (Serial Excel ou ISO)
+        function normalizarData(dado) {
+            if (!dado) return null;
+            
+            // Verifica se é número serial do Excel (ex: 46001.563)
+            if (!isNaN(dado) && Number(dado) > 10000) {
+                const serial = Number(dado);
+                const dataJS = new Date((serial - 25569) * 86400 * 1000);
+                const userOffset = dataJS.getTimezoneOffset() * 60 * 1000;
+                return new Date(dataJS.getTime() + userOffset); 
+            }
+
+            // Verifica se é string
+            if (typeof dado === 'string') {
+                let data = new Date(dado);
+                if (isNaN(data.getTime())) {
+                    // Tenta formato brasileiro DD/MM/YYYY
+                    const partes = dado.split(/[\/\-]/); 
+                    if (partes.length === 3) {
+                        if (parseInt(partes[0]) > 1000) data = new Date(partes[0], partes[1]-1, partes[2]);
+                        else data = new Date(partes[2], partes[1]-1, partes[0]);
+                    }
+                }
+                return isNaN(data.getTime()) ? null : data;
+            }
+            return null;
+        }
+
+        function atualizarControles(qtdRetornada) {
+            pageInfo.innerText = `Página ${currentPage + 1}`;
+            btnPrev.disabled = (currentPage === 0);
+            btnNext.disabled = (qtdRetornada < limit);
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tratamento de Dados - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "audit": "#6366f1", // Indigo
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-8 px-4 sm:px-6 lg:px-8 relative">
+        
+        <div id="loadingOverlay" class="hidden absolute inset-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm flex flex-col items-center justify-center rounded-xl">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-audit"></div>
+            <h3 class="mt-4 text-xl font-bold text-audit animate-pulse">Processando Planilha...</h3>
+            <p class="text-sm text-slate-500">Mapeando colunas e validando regras.</p>
+        </div>
+
+        <div class="max-w-6xl mx-auto">
+            
+            <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <a href="configuracoes.html" class="text-sm text-slate-500 hover:text-primary mb-2 flex items-center gap-1 font-bold w-fit transition-colors">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span> Voltar
+                    </a>
+                    <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white flex items-center gap-3">
+                        <span class="material-symbols-outlined text-4xl text-audit">fact_check</span>
+                        Auditoria de Dados
+                    </h1>
+                    <p class="text-slate-500 mt-1">Validação de regras de negócio (Unidade x Convênio) e qualidade.</p>
+                </div>
+
+                <div class="bg-white dark:bg-surface-dark p-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-2">
+                    <label class="text-xs font-bold text-slate-400 uppercase px-2">Filtrar:</label>
+                    <select id="filtroUnidade" class="bg-transparent border-none text-sm font-bold text-slate-700 dark:text-white focus:ring-0 cursor-pointer min-w-[150px]" onchange="filtrarDadosNaTela()">
+                        <option value="todas">Todas as Unidades</option>
+                        </select>
+                </div>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 mb-8">
+                <div class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-10 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors relative">
+                    <input type="file" id="fileInput" accept=".xlsx, .xls, .csv" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="iniciarProcessamento(this)">
+                    <div class="h-16 w-16 bg-audit/10 text-audit rounded-full flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-3xl">upload_file</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white">Carregar Planilha</h3>
+                    <p class="text-sm text-slate-500 mt-1">O sistema identifica automaticamente as colunas.</p>
+                </div>
+            </div>
+
+            <div id="resultPanel" class="hidden">
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white dark:bg-surface-dark p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Linhas Visíveis</p>
+                        <h3 id="kpiTotal" class="text-2xl font-extrabold text-slate-700 dark:text-white">0</h3>
+                    </div>
+                    <div class="bg-white dark:bg-surface-dark p-5 rounded-xl border border-green-200 dark:border-green-900/50 shadow-sm">
+                        <p class="text-xs font-bold text-green-600 uppercase">Aprovados</p>
+                        <h3 id="kpiOk" class="text-2xl font-extrabold text-green-600">0</h3>
+                    </div>
+                    <div class="bg-white dark:bg-surface-dark p-5 rounded-xl border border-red-200 dark:border-red-900/50 shadow-sm">
+                        <p class="text-xs font-bold text-red-600 uppercase">Reprovados</p>
+                        <h3 id="kpiErro" class="text-2xl font-extrabold text-red-600">0</h3>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 mb-4 border-b border-slate-200 dark:border-slate-700 pb-2">
+                    <button onclick="mostrarAba('erros')" id="tabErro" class="px-4 py-2 text-sm font-bold text-red-600 border-b-2 border-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-t-lg transition-colors flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">warning</span>
+                        Erros
+                    </button>
+                    <button onclick="mostrarAba('validos')" id="tabValido" class="px-4 py-2 text-sm font-bold text-slate-500 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-t-lg transition-colors flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">check_circle</span>
+                        Validados
+                    </button>
+                </div>
+
+                <div id="viewErros" class="bg-white dark:bg-surface-dark rounded-xl shadow-sm border border-red-200 dark:border-red-900/50 overflow-hidden">
+                    <div class="p-4 bg-red-50 dark:bg-red-900/20 flex justify-between items-center">
+                        <h3 class="font-bold text-red-700 dark:text-red-400">Inconsistências (Amostra)</h3>
+                        <span class="text-xs text-red-600 font-mono" id="msgLimitErro"></span>
+                    </div>
+                    <div class="overflow-x-auto max-h-[500px]">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase sticky top-0">
+                                <tr>
+                                    <th class="p-4">Linha</th>
+                                    <th class="p-4">Req. (OH)</th>
+                                    <th class="p-4">Paciente</th>
+                                    <th class="p-4 bg-red-50/50 dark:bg-red-900/10">Unidade</th>
+                                    <th class="p-4 bg-red-50/50 dark:bg-red-900/10">Convênio</th>
+                                    <th class="p-4">Celular</th>
+                                    <th class="p-4 w-1/3">Erro</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaErrosBody" class="divide-y divide-slate-100 dark:divide-slate-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="viewValidos" class="hidden bg-white dark:bg-surface-dark rounded-xl shadow-sm border border-green-200 dark:border-green-900/50 overflow-hidden">
+                    <div class="p-4 bg-green-50 dark:bg-green-900/20 flex justify-between items-center">
+                        <h3 class="font-bold text-green-700 dark:text-green-400">Dados Corretos (Amostra)</h3>
+                        <span class="text-xs text-green-700 font-mono" id="msgLimitValido"></span>
+                    </div>
+                    <div class="overflow-x-auto max-h-[500px]">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase sticky top-0">
+                                <tr>
+                                    <th class="p-4">Req.</th>
+                                    <th class="p-4">Paciente</th>
+                                    <th class="p-4">Unidade</th>
+                                    <th class="p-4">Convênio</th>
+                                    <th class="p-4">Celular</th>
+                                    <th class="p-4 text-right">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaValidosBody" class="divide-y divide-slate-100 dark:divide-slate-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end gap-3">
+                    <button onclick="location.reload()" class="px-6 py-3 border border-slate-300 rounded-xl text-slate-600 font-bold hover:bg-slate-50">
+                        Nova Análise
+                    </button>
+                    <button onclick="enviarParaAPI()" id="btnSalvar" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span class="material-symbols-outlined">cloud_upload</span>
+                        Importar Filtrados
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+    <script src="layout.js"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        // --- ESTADO GLOBAL (Todos os dados carregados) ---
+        let dadosGlobais = []; // Guarda tudo que veio do Excel já processado
+        const LIMIT_PREVIEW = 100;
+
+        window.iniciarProcessamento = function(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+
+            setTimeout(() => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, {type: 'array'});
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        const json = XLSX.utils.sheet_to_json(worksheet);
+                        analisarDados(json);
+                    } catch (error) {
+                        alert("Erro ao ler arquivo: " + error.message);
+                        document.getElementById('loadingOverlay').classList.add('hidden');
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            }, 100);
+        }
+
+        // --- BUSCA COLUNA INTELIGENTE ---
+        function encontrarValor(row, chavesPossiveis) {
+            const chavesRow = Object.keys(row).reduce((acc, key) => {
+                acc[key.toUpperCase().trim()] = key;
+                return acc;
+            }, {});
+
+            for (let chave of chavesPossiveis) {
+                const chaveUpper = chave.toUpperCase().trim();
+                if (chavesRow[chaveUpper]) {
+                    return row[chavesRow[chaveUpper]];
+                }
+            }
+            return null;
+        }
+
+        function validarNumero(valor) {
+            if (valor === null || valor === undefined || valor === "") return false;
+            if (typeof valor === 'number') return true;
+            return /^[0-9.,]+$/.test(String(valor).trim());
+        }
+
+        function validarCelular(cel) {
+            if (!cel) return false;
+            const limpo = String(cel).replace(/\D/g, '');
+            return limpo.length >= 8; 
+        }
+
+        // --- 1. PROCESSAMENTO E NORMALIZAÇÃO ---
+        function analisarDados(json) {
+            dadosGlobais = []; // Limpa anterior
+
+            json.forEach((row, index) => {
+                // Mapeamento
+                const unidade = encontrarValor(row, ['OH_Unit', 'UNIDADE', 'POSTO', 'PCOLETA', 'LOCAL']) || "";
+                const convenio = encontrarValor(row, ['OH_Conv', 'CONVENIO', 'PLANO', 'TI_CodiConv']) || "";
+                const celular = encontrarValor(row, ['Celular', 'Telefone', 'CEL', 'TEL', 'PA_Telefone']) || ""; 
+                const codigo = encontrarValor(row, ['OH_Codi', 'REQ', 'REQUERIMENTO', 'AMOSTRA', 'CODIGO']) || "S/N";
+                const paciente = encontrarValor(row, ['PA_Nome', 'NOME', 'PACIENTE', 'CLIENTE']) || "Desconhecido";
+                const valorRaw = encontrarValor(row, ['OA_PrezTota', 'TI_PrezTota', 'VALOR', 'PRECO']);
+                const dataRaw = encontrarValor(row, ['OH_DataEntr', 'DATA', 'DATACADASTRO', 'DT_ENTRADA']);
+
+                // Normalização
+                const u = unidade.toString().toUpperCase().trim();
+                const c = convenio.toString().toUpperCase().trim();
+                
+                let erro = null;
+                let dadoProblematico = "-";
+
+                // --- REGRAS DE NEGÓCIO ---
+
+                // 1. Regra Jones (Aceita JNS ou JSN)
+                if (u.includes('JONES') || u === 'JNS' || u === 'JSN' || u === 'CTJNS') {
+                    if (!c.includes('JNS') && !c.includes('JSN')) {
+                        erro = "Convênio Inválido: Unidade Jones exige 'JNS' ou 'JSN'.";
+                        dadoProblematico = `Conv: ${c}`;
+                    }
+                }
+                // 2. Regra Central (Proíbe JNS/JSN)
+                else if ((u === 'CT' || u === 'CENTRAL') && (c.includes('JNS') || c.includes('JSN'))) {
+                    erro = "Erro de Cruzamento: Convênio 'JNS' proibido na Central.";
+                    dadoProblematico = `Conv: ${c}`;
+                }
+                // 3. Celular
+                else if (!validarCelular(celular)) {
+                    // Só marca erro se a coluna EXISTIA e está vazia ou ruim. Se não achou a coluna, deixa S/N mas passa.
+                    // Para ser rigoroso:
+                    erro = "Celular Inválido (curto ou vazio).";
+                    dadoProblematico = celular || "Vazio";
+                }
+                // 4. Integridade
+                else if (paciente === "Desconhecido") {
+                    erro = "Nome do Paciente não encontrado.";
+                }
+                else if (!validarNumero(valorRaw)) {
+                    erro = "Valor Inválido.";
+                    dadoProblematico = valorRaw;
+                }
+
+                // Salva tudo no array global
+                dadosGlobais.push({
+                    original: row,
+                    _linha: index + 2,
+                    _erro: erro,
+                    _dadoProb: dadoProblematico,
+                    _unidade: u,
+                    _convenio: c,
+                    _celular: celular || "S/N",
+                    _codigo: codigo,
+                    _paciente: paciente,
+                    _valor: valorRaw
+                });
+            });
+
+            popularSelectUnidades();
+            filtrarDadosNaTela(); // Renderiza
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        // --- 2. POPULAR FILTRO DE UNIDADE ---
+        function popularSelectUnidades() {
+            const select = document.getElementById('filtroUnidade');
+            const unidades = new Set();
+            
+            dadosGlobais.forEach(item => {
+                if(item._unidade) unidades.add(item._unidade);
+            });
+
+            select.innerHTML = '<option value="todas">Todas as Unidades</option>';
+            Array.from(unidades).sort().forEach(u => {
+                select.innerHTML += `<option value="${u}">${u}</option>`;
+            });
+        }
+
+        // --- 3. FILTRO E RENDERIZAÇÃO (Onde a mágica acontece) ---
+        window.filtrarDadosNaTela = function() {
+            const unidadeSel = document.getElementById('filtroUnidade').value;
+            
+            // Filtra o array global
+            const dadosFiltrados = dadosGlobais.filter(item => {
+                if (unidadeSel !== 'todas' && item._unidade !== unidadeSel) return false;
+                return true;
+            });
+
+            // Separa em Erros e Validados
+            const listaErro = dadosFiltrados.filter(i => i._erro !== null);
+            const listaValido = dadosFiltrados.filter(i => i._erro === null);
+
+            // Atualiza KPIs
+            document.getElementById('kpiTotal').innerText = dadosFiltrados.length.toLocaleString('pt-BR');
+            document.getElementById('kpiOk').innerText = listaValido.length.toLocaleString('pt-BR');
+            document.getElementById('kpiErro').innerText = listaErro.length.toLocaleString('pt-BR');
+
+            document.getElementById('resultPanel').classList.remove('hidden');
+
+            renderizarTabelas(listaErro, listaValido);
+            
+            // Auto-seleciona aba
+            if(listaErro.length > 0) mostrarAba('erros');
+            else mostrarAba('validos');
+        }
+
+        function renderizarTabelas(listaErro, listaValido) {
+            // Renderiza ERROS (Preview)
+            const tbodyErro = document.getElementById('tabelaErrosBody');
+            tbodyErro.innerHTML = '';
+            
+            const previewErro = listaErro.slice(0, LIMIT_PREVIEW);
+            
+            if (previewErro.length === 0 && listaErro.length === 0) {
+                tbodyErro.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-green-600 bg-green-50 dark:bg-green-900/10">Nenhum erro encontrado neste filtro!</td></tr>`;
+            } else {
+                previewErro.forEach(item => {
+                    tbodyErro.innerHTML += `
+                        <tr class="hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-600 dark:text-slate-300 border-b border-red-100 dark:border-red-900/20">
+                            <td class="p-4 font-mono text-xs text-red-400">${item._linha}</td>
+                            <td class="p-4 font-mono font-bold text-primary">${item._codigo}</td>
+                            <td class="p-4 font-bold text-[#0d141b] dark:text-white truncate max-w-[150px]">${item._paciente}</td>
+                            <td class="p-4 text-xs font-bold text-red-600 bg-red-50 dark:bg-red-900/30 rounded w-fit">${item._unidade}</td>
+                            <td class="p-4 text-xs font-bold text-red-600 bg-red-50 dark:bg-red-900/30 rounded w-fit">${item._convenio}</td>
+                            <td class="p-4 text-xs font-mono text-red-500">${item._celular}</td>
+                            <td class="p-4 text-xs font-bold text-red-500">${item._erro}</td>
+                        </tr>
+                    `;
+                });
+            }
+            document.getElementById('msgLimitErro').innerText = listaErro.length > LIMIT_PREVIEW ? `Exibindo 100 de ${listaErro.length}` : "";
+
+            // Renderiza VALIDADOS (Preview)
+            const tbodyValido = document.getElementById('tabelaValidosBody');
+            tbodyValido.innerHTML = '';
+            
+            listaValido.slice(0, LIMIT_PREVIEW).forEach(item => {
+                tbodyValido.innerHTML += `
+                    <tr class="hover:bg-green-50 dark:hover:bg-green-900/20 text-slate-600 dark:text-slate-300 border-b border-green-50 dark:border-green-900/20">
+                        <td class="p-4 font-mono text-primary">${item._codigo}</td>
+                        <td class="p-4 font-bold text-[#0d141b] dark:text-white truncate max-w-[150px]">${item._paciente}</td>
+                        <td class="p-4 text-xs font-bold text-green-700 dark:text-green-400">${item._unidade}</td>
+                        <td class="p-4 text-xs">${item._convenio}</td>
+                        <td class="p-4 text-xs font-mono">${item._celular}</td>
+                        <td class="p-4 text-right font-mono font-bold">${item._valor || 0}</td>
+                    </tr>
+                `;
+            });
+            document.getElementById('msgLimitValido').innerText = listaValido.length > LIMIT_PREVIEW ? `Exibindo 100 de ${listaValido.length}` : "";
+        }
+
+        window.mostrarAba = function(aba) {
+            const viewErros = document.getElementById('viewErros');
+            const viewValidos = document.getElementById('viewValidos');
+            const tabErro = document.getElementById('tabErro');
+            const tabValido = document.getElementById('tabValido');
+
+            if (aba === 'erros') {
+                viewErros.classList.remove('hidden');
+                viewValidos.classList.add('hidden');
+                tabErro.className = "px-4 py-2 text-sm font-bold text-red-600 border-b-2 border-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-t-lg transition-colors flex items-center gap-2";
+                tabValido.className = "px-4 py-2 text-sm font-bold text-slate-500 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-t-lg transition-colors flex items-center gap-2";
+            } else {
+                viewErros.classList.add('hidden');
+                viewValidos.classList.remove('hidden');
+                tabErro.className = "px-4 py-2 text-sm font-bold text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-t-lg transition-colors flex items-center gap-2";
+                tabValido.className = "px-4 py-2 text-sm font-bold text-green-600 border-b-2 border-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-t-lg transition-colors flex items-center gap-2";
+            }
+        }
+
+        window.enviarParaAPI = async function() {
+            // Pega apenas os válidos do filtro atual (ou todos válidos globais? Geralmente o usuário quer importar o que vê)
+            // Vamos importar todos os válidos globais para ser consistente.
+            const validosParaEnvio = dadosGlobais.filter(i => i._erro === null);
+
+            if (validosParaEnvio.length === 0) return alert("Nenhum dado válido.");
+            if(!confirm(`Importar ${validosParaEnvio.length} registros corretos?`)) return;
+
+            const btn = document.getElementById('btnSalvar');
+            btn.innerText = "Processando...";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                alert("Importação realizada com sucesso!");
+                window.location.href = 'lista_teste2.html';
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Análise Operacional - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "accent": "#f59e0b", // Âmbar (Tema Operacional)
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto">
+            
+            <div class="mb-8">
+                <a href="relatorios.html" class="text-sm text-slate-500 hover:text-primary mb-2 flex items-center gap-1 font-bold w-fit transition-colors">
+                    <span class="material-symbols-outlined text-sm">arrow_back</span> Voltar para Relatórios
+                </a>
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white">Produtividade Operacional</h1>
+                        <p class="text-slate-500 mt-1">Análise de fluxo de atendimento, horários de pico e performance da recepção.</p>
+                    </div>
+                    
+                    <form id="filterForm" class="flex flex-wrap gap-2 items-center bg-white dark:bg-surface-dark p-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        
+                        <div class="px-3 border-r border-slate-200 dark:border-slate-700">
+                            <select id="filtroUnidade" class="bg-transparent text-sm font-bold text-slate-700 dark:text-white border-none focus:ring-0 cursor-pointer min-w-[120px] p-0">
+                                <option value="todas">Todas as Unidades</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-2 px-2">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase">Período</span>
+                            <input type="date" id="dataInicio" class="rounded border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-xs py-1.5 font-medium">
+                            <span class="text-slate-400">-</span>
+                            <input type="date" id="dataFim" class="rounded border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-xs py-1.5 font-medium">
+                        </div>
+
+                        <button type="submit" class="bg-accent hover:bg-amber-600 text-white p-1.5 rounded-lg transition-colors shadow-sm">
+                            <span class="material-symbols-outlined text-sm">filter_alt</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-surface dark:bg-surface-dark p-5 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                    <div class="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-full text-amber-600">
+                        <span class="material-symbols-outlined text-2xl">schedule</span>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Horário de Pico</p>
+                        <h3 id="kpiPico" class="text-2xl font-extrabold text-[#0d141b] dark:text-white mt-1">--:--</h3>
+                    </div>
+                </div>
+
+                <div class="bg-surface dark:bg-surface-dark p-5 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4 md:col-span-2">
+                    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-full text-blue-600">
+                        <span class="material-symbols-outlined text-2xl">support_agent</span>
+                    </div>
+                    <div class="flex-grow">
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Top Recepcionista</p>
+                        <div class="flex justify-between items-end mt-1">
+                            <h3 id="kpiTopRecep" class="text-lg font-extrabold text-[#0d141b] dark:text-white truncate max-w-[200px]">...</h3>
+                            <span id="kpiTopRecepValor" class="text-sm font-bold text-blue-600 bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-lg">0 atendimentos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-surface dark:bg-surface-dark p-5 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                    <div class="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-full text-emerald-600">
+                        <span class="material-symbols-outlined text-2xl">check_circle</span>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Atendimentos</p>
+                        <h3 id="kpiTotal" class="text-2xl font-extrabold text-[#0d141b] dark:text-white mt-1">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                
+                <div class="lg:col-span-2 bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-[#0d141b] dark:text-white">Fluxo por Horário</h3>
+                            <p class="text-xs text-slate-500">Volume médio de atendimentos por hora do dia.</p>
+                        </div>
+                        <span id="chartLabel" class="text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-1 rounded uppercase">Turnos</span>
+                    </div>
+                    <div class="relative h-80 w-full flex-grow">
+                        <canvas id="hourChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 flex flex-col">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white mb-1">Produtividade Equipe</h3>
+                    <p class="text-xs text-slate-500 mb-6">Ranking de cadastros por atendente.</p>
+                    
+                    <div class="relative h-80 w-full flex-grow">
+                        <canvas id="staffChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface dark:bg-surface-dark rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+                    <h3 class="text-lg font-bold text-[#0d141b] dark:text-white">Detalhamento por Atendente</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                            <tr>
+                                <th class="p-4 pl-6">Recepcionista</th>
+                                <th class="p-4 text-right">Volume Total</th>
+                                <th class="p-4 w-1/3">Performance Relativa</th>
+                                <th class="p-4 text-right pr-6">% do Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rankingBody" class="divide-y divide-slate-100 dark:divide-slate-700 text-slate-600 dark:text-slate-300 font-medium">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+
+    <script src="layout.js"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        // Variáveis de Estado
+        let hourChart = null;
+        let staffChart = null;
+        let todosDadosCache = []; 
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hoje = new Date();
+            const passado = new Date();
+            passado.setDate(hoje.getDate() - 30); 
+
+            document.getElementById('dataFim').value = hoje.toISOString().split('T')[0];
+            document.getElementById('dataInicio').value = passado.toISOString().split('T')[0];
+
+            buscarDadosAPI();
+        });
+
+        document.getElementById('filterForm').addEventListener('submit', (e) => { e.preventDefault(); buscarDadosAPI(); });
+        document.getElementById('filtroUnidade').addEventListener('change', aplicarFiltrosLocais);
+
+        // 1. CARREGAR DADOS
+        async function buscarDadosAPI() {
+            const dtIni = document.getElementById('dataInicio').value;
+            const dtFim = document.getElementById('dataFim').value;
+            const url = `${API_URL}/amostras?limit=10000&data_inicio=${dtIni}&data_fim=${dtFim}`;
+
+            try {
+                const res = await fetch(url);
+                const json = await res.json();
+
+                if(json.success) {
+                    todosDadosCache = json.data;
+                    popularSelectUnidades(); 
+                    aplicarFiltrosLocais(); 
+                } else {
+                    alert('Erro na API: ' + json.message);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Falha na conexão.');
+            }
+        }
+
+        // 2. FUNÇÕES DE SUPORTE
+        function normalizarData(dado) {
+            if (!dado) return null;
+            
+            // Excel Serial (com hora)
+            if (!isNaN(dado) && Number(dado) > 10000) {
+                const serial = Number(dado);
+                // Parte inteira = dias, parte decimal = hora
+                const dataJS = new Date((serial - 25569) * 86400 * 1000);
+                // Ajuste de fuso
+                const userOffset = dataJS.getTimezoneOffset() * 60 * 1000;
+                return new Date(dataJS.getTime() + userOffset); 
+            }
+
+            if (typeof dado === 'string') {
+                // Tenta criar data direto (ISO)
+                let data = new Date(dado);
+                
+                // Se falhar ou se for formato brasileiro "DD/MM/YYYY HH:MM"
+                if (isNaN(data.getTime())) {
+                    // Divide data e hora
+                    const [datePart, timePart] = dado.split(' ');
+                    const partesData = datePart.split(/[\/\-]/);
+                    
+                    let ano, mes, dia, hora=0, min=0;
+
+                    if (partesData.length === 3) {
+                        if (parseInt(partesData[0]) > 1000) {
+                            ano = partesData[0]; mes = partesData[1]-1; dia = partesData[2];
+                        } else {
+                            dia = partesData[0]; mes = partesData[1]-1; ano = partesData[2];
+                        }
+                    }
+
+                    if(timePart) {
+                        const partesHora = timePart.split(':');
+                        hora = partesHora[0];
+                        min = partesHora[1];
+                    }
+
+                    if(ano && mes && dia) {
+                        data = new Date(ano, mes, dia, hora, min);
+                    }
+                }
+                return isNaN(data.getTime()) ? null : data;
+            }
+            return null;
+        }
+
+        function resolverNomeUnidade(item) {
+            let u = item.pcoleta || item.posto_coleta || item.Unidade || item.unidade;
+            return (!u || u.trim() === "") ? "Não Informado" : u;
+        }
+
+        function popularSelectUnidades() {
+            const select = document.getElementById('filtroUnidade');
+            const valorAtual = select.value;
+            const unidades = new Set(todosDadosCache.map(d => resolverNomeUnidade(d)));
+            
+            select.innerHTML = '<option value="todas">Todas as Unidades</option>';
+            Array.from(unidades).sort().forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u; opt.innerText = u;
+                select.appendChild(opt);
+            });
+            if ([...unidades].includes(valorAtual)) select.value = valorAtual;
+        }
+
+        // 3. APLICAR FILTROS
+        function aplicarFiltrosLocais() {
+            const dtIniInput = document.getElementById('dataInicio').value;
+            const dtFimInput = document.getElementById('dataFim').value;
+            const unidadeSel = document.getElementById('filtroUnidade').value;
+
+            const dtIni = new Date(dtIniInput);
+            const dtFim = new Date(dtFimInput);
+            dtFim.setHours(23, 59, 59, 999);
+            dtIni.setHours(0, 0, 0, 0);
+
+            const dadosFiltrados = todosDadosCache.filter(item => {
+                const dataItem = normalizarData(item.data_cadastro);
+                if (!dataItem) return false;
+
+                const dataValida = dataItem >= dtIni && dataItem <= dtFim;
+                let unidadeValida = true;
+                if (unidadeSel !== 'todas') {
+                    unidadeValida = resolverNomeUnidade(item) === unidadeSel;
+                }
+
+                return dataValida && unidadeValida;
+            });
+
+            processarEstatisticas(dadosFiltrados);
+        }
+
+        // 4. PROCESSAMENTO ESTATÍSTICO
+        function processarEstatisticas(dados) {
+            const total = dados.length;
+            
+            const porHora = new Array(24).fill(0); // 0h a 23h
+            const porRecep = {};
+
+            dados.forEach(item => {
+                const dataObj = normalizarData(item.data_cadastro);
+                if (dataObj) {
+                    const hora = dataObj.getHours();
+                    porHora[hora]++;
+                }
+
+                // Normaliza nome do atendente
+                let nome = item.recepcionista || item.atendente || item.usuario || "Sistema";
+                nome = nome.toUpperCase().trim();
+                porRecep[nome] = (porRecep[nome] || 0) + 1;
+            });
+
+            // KPI Total
+            document.getElementById('kpiTotal').innerText = total.toLocaleString('pt-BR');
+
+            // KPI Horário de Pico
+            let maxHoraVal = 0;
+            let maxHoraIdx = 0;
+            porHora.forEach((val, idx) => {
+                if(val > maxHoraVal) { maxHoraVal = val; maxHoraIdx = idx; }
+            });
+            const horaFormatada = `${String(maxHoraIdx).padStart(2,'0')}:00 - ${String(maxHoraIdx+1).padStart(2,'0')}:00`;
+            document.getElementById('kpiPico').innerText = maxHoraVal > 0 ? horaFormatada : "--:--";
+
+            // KPI Top Recepcionista
+            const sortedRecep = Object.entries(porRecep).sort((a,b) => b[1] - a[1]);
+            const lider = sortedRecep.length > 0 ? sortedRecep[0] : ["-", 0];
+            document.getElementById('kpiTopRecep').innerText = lider[0];
+            document.getElementById('kpiTopRecepValor').innerText = `${lider[1]} exames`;
+
+            // Gráficos
+            atualizarGraficoHorario(porHora);
+            atualizarGraficoEquipe(sortedRecep);
+            atualizarTabela(sortedRecep, total);
+        }
+
+        // 5. GRÁFICOS
+        function atualizarGraficoHorario(dadosHora) {
+            const ctx = document.getElementById('hourChart').getContext('2d');
+            
+            // Filtra para mostrar apenas horário comercial expandido (06h as 19h) para o gráfico não ficar vazio nas madrugadas
+            // Mas mantemos os dados reais
+            const labels = [];
+            const data = [];
+            
+            for(let i=6; i<=19; i++) {
+                labels.push(`${i}h`);
+                data.push(dadosHora[i]);
+            }
+
+            if(hourChart) hourChart.destroy();
+
+            hourChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Atendimentos',
+                        data: data,
+                        backgroundColor: '#f59e0b', // Amber
+                        borderRadius: 4,
+                        hoverBackgroundColor: '#d97706'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#e2e8f0', borderDash: [5,5] } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function atualizarGraficoEquipe(lista) {
+            const ctx = document.getElementById('staffChart').getContext('2d');
+            const topLista = lista.slice(0, 10); // Top 10
+            
+            const labels = topLista.map(x => x[0]);
+            const data = topLista.map(x => x[1]);
+
+            if(staffChart) staffChart.destroy();
+
+            staffChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Produtividade',
+                        data: data,
+                        backgroundColor: '#3b82f6', // Blue
+                        borderRadius: 4,
+                        barThickness: 20
+                    }],
+                },
+                options: {
+                    indexAxis: 'y', // Barra Horizontal
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: '#e2e8f0', borderDash: [5,5] } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function atualizarTabela(lista, total) {
+            const tbody = document.getElementById('rankingBody');
+            tbody.innerHTML = '';
+
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-slate-400">Nenhum dado encontrado.</td></tr>';
+                return;
+            }
+
+            lista.forEach(([nome, qtd], index) => {
+                const percent = total > 0 ? ((qtd / total) * 100).toFixed(1) : 0;
+                
+                // Medalhas para top 3
+                let icon = '';
+                if(index === 0) icon = '🥇';
+                if(index === 1) icon = '🥈';
+                if(index === 2) icon = '🥉';
+
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-50 dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <td class="p-4 pl-6 font-bold text-[#0d141b] dark:text-white flex items-center gap-2">
+                            <span>${icon}</span> ${nome}
+                        </td>
+                        <td class="p-4 text-right font-mono font-bold text-primary">${qtd}</td>
+                        <td class="p-4 align-middle">
+                            <div class="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-blue-500" style="width: ${percent}%"></div>
+                            </div>
+                        </td>
+                        <td class="p-4 pr-6 text-right text-xs font-bold text-slate-500">${percent}%</td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

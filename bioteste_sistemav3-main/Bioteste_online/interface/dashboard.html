@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Dashboard - Bioteste Solus</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "primary-dark": "#0f65bd",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface": "#ffffff",
+                        "surface-dark": "#1a2632",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#0d141b] dark:text-white antialiased min-h-screen flex flex-col">
+
+    <div id="app-header"></div>
+
+    <main class="flex-grow py-10 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            
+            <div class="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+                <div>
+                    <h1 class="text-3xl font-extrabold text-[#0d141b] dark:text-white">
+                        Olá, <span id="userName" class="text-primary">Visitante</span>
+                    </h1>
+                    <div class="flex items-center gap-2 mt-2">
+                        <span id="healthIndicator" class="h-2.5 w-2.5 rounded-full bg-slate-300"></span>
+                        <p id="healthText" class="text-slate-500 text-sm">Conectando ao sistema...</p>
+                    </div>
+                </div>
+                <div>
+                    <button id="btnAtualizar" class="bg-primary hover:bg-primary-dark text-white text-sm font-bold py-2 px-4 rounded-lg shadow-sm flex items-center gap-2 transition-colors">
+                        <span class="material-symbols-outlined text-lg">refresh</span>
+                        <span>Atualizar</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div onclick="window.location.href='configuracoes.html'" class="bg-surface dark:bg-surface-dark p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer hover:shadow-md transition-all">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-primary">
+                            <span class="material-symbols-outlined">group</span>
+                        </div>
+                    </div>
+                    <h3 class="text-slate-500 text-sm font-bold uppercase">Pacientes Cadastrados</h3>
+                    <p id="kpiClientes" class="text-3xl font-extrabold mt-1 text-[#0d141b] dark:text-white animate-pulse">...</p>
+                </div>
+
+                <div onclick="window.location.href='lista_teste2.html'" class="bg-surface dark:bg-surface-dark p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer hover:shadow-md transition-all">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-emerald-600">
+                            <span class="material-symbols-outlined">medical_services</span>
+                        </div>
+                    </div>
+                    <h3 class="text-slate-500 text-sm font-bold uppercase">Exames Importados</h3>
+                    <p id="kpiAtendimentos" class="text-3xl font-extrabold mt-1 text-[#0d141b] dark:text-white animate-pulse">...</p>
+                </div>
+
+                <div onclick="window.location.href='relatorio_exames.html'" class="bg-surface dark:bg-surface-dark p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer hover:shadow-md transition-all">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-600">
+                            <span class="material-symbols-outlined">attach_money</span>
+                        </div>
+                    </div>
+                    <h3 class="text-slate-500 text-sm font-bold uppercase">Faturamento (Est.)</h3>
+                    <p id="kpiFaturamento" class="text-3xl font-extrabold mt-1 text-[#0d141b] dark:text-white animate-pulse">...</p>
+                </div>
+
+                <div onclick="window.location.href='configuracoes.html'" class="bg-surface dark:bg-surface-dark p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 cursor-pointer hover:shadow-md transition-all">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-purple-600">
+                            <span class="material-symbols-outlined">badge</span>
+                        </div>
+                    </div>
+                    <h3 class="text-slate-500 text-sm font-bold uppercase">Usuários Ativos</h3>
+                    <p id="kpiUsuarios" class="text-3xl font-extrabold mt-1 text-[#0d141b] dark:text-white animate-pulse">...</p>
+                </div>
+            </div>
+
+            <h2 class="text-lg font-bold text-[#0d141b] dark:text-white mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-slate-400">rocket_launch</span> Acesso Rápido
+            </h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                
+                <div onclick="window.location.href='relatorio_exames.html'" class="bg-surface dark:bg-surface-dark p-4 rounded-xl border border-indigo-100 dark:border-indigo-900/30 hover:border-indigo-500 dark:hover:border-indigo-500 hover:shadow-md cursor-pointer transition-all group flex items-center gap-3">
+                    <div class="h-10 w-10 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined">receipt_long</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-[#0d141b] dark:text-white leading-tight">Financeiro</h3>
+                        <p class="text-[10px] text-slate-500">Valores e Tickets</p>
+                    </div>
+                </div>
+
+                <div onclick="window.location.href='relatorio_apoio.html'" class="bg-surface dark:bg-surface-dark p-4 rounded-xl border border-rose-100 dark:border-rose-900/30 hover:border-rose-500 dark:hover:border-rose-500 hover:shadow-md cursor-pointer transition-all group flex items-center gap-3">
+                    <div class="h-10 w-10 bg-rose-50 dark:bg-rose-900/20 text-rose-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined">science</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-[#0d141b] dark:text-white leading-tight">Apoio (**)</h3>
+                        <p class="text-[10px] text-slate-500">Exames Enviados</p>
+                    </div>
+                </div>
+
+                <div onclick="window.location.href='relatorio_interno.html'" class="bg-surface dark:bg-surface-dark p-4 rounded-xl border border-teal-100 dark:border-teal-900/30 hover:border-teal-500 dark:hover:border-teal-500 hover:shadow-md cursor-pointer transition-all group flex items-center gap-3">
+                    <div class="h-10 w-10 bg-teal-50 dark:bg-teal-900/20 text-teal-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined">biotech</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-[#0d141b] dark:text-white leading-tight">Interno</h3>
+                        <p class="text-[10px] text-slate-500">Rotina de Bancada</p>
+                    </div>
+                </div>
+
+                <div onclick="window.location.href='medicosest.html'" class="bg-surface dark:bg-surface-dark p-4 rounded-xl border border-violet-100 dark:border-violet-900/30 hover:border-violet-500 dark:hover:border-violet-500 hover:shadow-md cursor-pointer transition-all group flex items-center gap-3">
+                    <div class="h-10 w-10 bg-violet-50 dark:bg-violet-900/20 text-violet-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined">medical_services</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-[#0d141b] dark:text-white leading-tight">CRM Médico</h3>
+                        <p class="text-[10px] text-slate-500">Ranking Parceiros</p>
+                    </div>
+                </div>
+
+            </div>
+            <h2 class="text-lg font-bold text-[#0d141b] dark:text-white mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-slate-400">grid_view</span> Módulos do Sistema
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div onclick="window.location.href='relatorios.html'" class="group bg-surface dark:bg-surface-dark p-8 rounded-2xl border border-slate-100 dark:border-slate-700 hover:border-primary/30 transition-all cursor-pointer relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -mr-8 -mt-8 group-hover:bg-primary/10 transition-colors"></div>
+                    <div class="h-12 w-12 bg-primary/10 text-primary rounded-xl flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-2xl">bar_chart</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-[#0d141b] dark:text-white mb-2">Painel Geral</h3>
+                    <p class="text-sm text-slate-500">Menu completo com todos os indicadores: Unidades, Convênios e Demografia.</p>
+                </div>
+
+                <div onclick="window.location.href='exportaestatiscas.html'" class="group bg-surface dark:bg-surface-dark p-8 rounded-2xl border border-slate-100 dark:border-slate-700 hover:border-purple-500/30 transition-all cursor-pointer relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 rounded-bl-full -mr-8 -mt-8 group-hover:bg-purple-500/10 transition-colors"></div>
+                    <div class="h-12 w-12 bg-purple-50 dark:bg-purple-900/20 text-purple-600 rounded-xl flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-2xl">upload_file</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-[#0d141b] dark:text-white mb-2">Importar Dados</h3>
+                    <p class="text-sm text-slate-500">Carregue novas planilhas Excel para atualizar todos os relatórios.</p>
+                </div>
+
+                <div onclick="window.location.href='configuracoes.html'" class="group bg-surface dark:bg-surface-dark p-8 rounded-2xl border border-slate-100 dark:border-slate-700 hover:border-slate-400/30 transition-all cursor-pointer relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-slate-500/5 rounded-bl-full -mr-8 -mt-8 group-hover:bg-slate-500/10 transition-colors"></div>
+                    <div class="h-12 w-12 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-2xl">settings</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-[#0d141b] dark:text-white mb-2">Configurações</h3>
+                    <p class="text-sm text-slate-500">Administração de usuários, permissões e limpeza de banco de dados.</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="app-footer"></div>
+    <script src="layout.js"></script>
+
+    <script type="module">
+        import { API_URL } from './api.js';
+
+        function getToken() {
+            try { return JSON.parse(localStorage.getItem('bioteste_user')).token; } 
+            catch(e) { return null; }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userStr = localStorage.getItem('bioteste_user');
+            if (userStr) {
+                const user = JSON.parse(userStr);
+                document.getElementById('userName').innerText = user.nome || "Usuário";
+            }
+            carregarDashboard();
+        });
+
+        document.getElementById('btnAtualizar').addEventListener('click', carregarDashboard);
+
+        async function carregarDashboard() {
+            const btn = document.getElementById('btnAtualizar');
+            const txtOriginal = btn.innerHTML;
+            btn.innerHTML = `<span class="material-symbols-outlined animate-spin">refresh</span> Atualizando...`;
+            btn.disabled = true;
+
+            try {
+                // STATUS DE CONEXÃO
+                document.getElementById('healthIndicator').className = "h-2.5 w-2.5 rounded-full bg-green-500 animate-pulse";
+                document.getElementById('healthText').innerText = "Sistema Online";
+                document.getElementById('healthText').className = "text-green-600 font-bold text-sm";
+
+                // --- 1. CONTAGEM DE USUÁRIOS ---
+                const token = getToken();
+                let qtdUsuarios = 0;
+                if(token) {
+                    try {
+                        const resUsers = await fetch(`${API_URL}/usuarios`, { headers: { 'Authorization': `Bearer ${token}` } });
+                        const jsonUsers = await resUsers.json();
+                        if(jsonUsers.success) qtdUsuarios = jsonUsers.data.length;
+                    } catch(e) {}
+                }
+                atualizarKPI('kpiUsuarios', qtdUsuarios);
+
+                // --- 2. CONTAGEM DE CLIENTES ---
+                let qtdClientes = 0;
+                try {
+                    const resCli = await fetch(`${API_URL}/clientes?limit=1000`);
+                    const jsonCli = await resCli.json();
+                    if(jsonCli.success) qtdClientes = jsonCli.data.length;
+                } catch(e) {}
+                atualizarKPI('kpiClientes', qtdClientes);
+
+                // --- 3. EXAMES E FATURAMENTO (Amostra) ---
+                let qtdExames = 0;
+                let totalFaturamento = 0;
+                try {
+                    const resExames = await fetch(`${API_URL}/teste2?limit=10000`); // Pega uma boa amostra
+                    const jsonExames = await resExames.json();
+                    
+                    if(jsonExames.success) {
+                        qtdExames = jsonExames.data.length; 
+                        
+                        totalFaturamento = jsonExames.data.reduce((acc, item) => {
+                            const val = parseFloat(item.OA_PrezTota || 0);
+                            return acc + val;
+                        }, 0);
+                    }
+                } catch(e) {}
+                
+                atualizarKPI('kpiAtendimentos', qtdExames);
+                
+                document.getElementById('kpiFaturamento').innerText = totalFaturamento.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+                document.getElementById('kpiFaturamento').classList.remove('animate-pulse');
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('healthIndicator').className = "h-2.5 w-2.5 rounded-full bg-red-500";
+                document.getElementById('healthText').innerText = "Offline";
+                document.getElementById('healthText').className = "text-red-500 font-bold text-sm";
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = txtOriginal;
+            }
+        }
+
+        function atualizarKPI(id, valor) {
+            const el = document.getElementById(id);
+            if(el) {
+                el.innerText = valor;
+                el.classList.remove('animate-pulse');
+            }
+        }
+    </script>
+</body>
+</html>
